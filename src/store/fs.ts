@@ -187,7 +187,14 @@ export const useFs = create<FsState>()(
     },
     {
       name: "xp-fs",
-      version: 1,
+      version: 2,
+      // Disks saved by an older version keep everything and gain the seed files added since (sample pictures, …).
+      migrate: (state, from) => {
+        const nodes = { ...(state as { nodes: Nodes }).nodes };
+        if (from < 2)
+          for (const n of Object.values(seed())) if (!nodes[n.id] && n.parentId && nodes[n.parentId]) nodes[n.id] = n;
+        return { nodes } as FsState;
+      },
       storage: createJSONStorage(() => ({
         getItem: (k) => localStorage.getItem(k),
         // localStorage holds ~5 MB. A failed write keeps the change in memory and asks the shell to warn.

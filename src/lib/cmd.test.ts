@@ -19,7 +19,7 @@ test("dir lists folders and files with an XP summary", () => {
   expect(out).toContain(" Directory of C:\\Documents and Settings\\User\\My Documents");
   expect(out.some((l) => l.includes("<DIR>") && l.endsWith("My Pictures"))).toBe(true);
   expect(out.some((l) => l.endsWith(" notes.txt"))).toBe(true);
-  expect(out.at(-2)).toMatch(/1 File\(s\)/);
+  expect(out.at(-2)).toMatch(/2 File\(s\)/); // notes.txt and Welcome.rtf
   expect(out.filter((l) => / <DIR> +\.\.?$/.test(l))).toHaveLength(2); // "." and ".."
   expect(exec("dir nope", DOCS).out).toEqual(["File Not Found"]);
 });

@@ -31,7 +31,7 @@ const PLACES: (Entry | "-")[] = [
   { label: "Run...", icon: "run", app: "run" },
 ];
 const PROGRAMS: (string | { group: string; apps: string[] })[] = [
-  { group: "Accessories", apps: ["calc", "cmd", "notepad", "mspaint"] },
+  { group: "Accessories", apps: ["calc", "cmd", "notepad", "mspaint", "wordpad"] },
   { group: "Games", apps: ["winmine"] },
   "iexplore",
 ];

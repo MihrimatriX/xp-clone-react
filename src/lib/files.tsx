@@ -1,8 +1,9 @@
 import type { DragEvent, KeyboardEvent } from "react";
 import { create } from "zustand";
-import { appForExt, apps } from "./registry";
+import { appForExt, appToEdit, apps } from "./registry";
 import { BIN, ROOT, childrenOf, extOf, resolvePath, useFs, type FsNode } from "../store/fs";
 import { FOLDER_ICONS } from "../store/seed";
+import { useSettings } from "../store/settings";
 import { useWindows, type WinProps } from "../store/windows";
 import type { MenuItem } from "../components/shell/ContextMenu";
 import { confirmBox, msgBox } from "../components/shell/MessageBox";
@@ -21,13 +22,23 @@ const TYPES: Record<string, string> = {
   jpeg: "JPEG Image",
   bmp: "Bitmap Image",
   gif: "GIF Image",
+  svg: "SVG Image",
+  rtf: "Rich Text Document",
+  mid: "MIDI Sequence",
+  mp3: "MP3 Audio",
+  wav: "Wave Sound",
+  ogg: "OGG Audio",
+};
+// Document icons by the app that opens them.
+const FILE_ICONS: Record<string, string> = {
+  notepad: "file-txt",
+  imgview: "file-img",
+  wordpad: "file-doc",
+  wmplayer: "file-music",
 };
 export function iconFor(n: FsNode) {
   const app = n.type === "file" && appForExt(extOf(n.name))?.id;
-  return (
-    FOLDER_ICONS[n.id] ??
-    (n.type === "folder" ? "folder" : app === "notepad" ? "file-txt" : app === "mspaint" ? "file-img" : "file")
-  );
+  return FOLDER_ICONS[n.id] ?? (n.type === "folder" ? "folder" : (FILE_ICONS[app || ""] ?? "file"));
 }
 export function typeOf(n: FsNode) {
   const ext = extOf(n.name);
@@ -141,6 +152,18 @@ export async function emptyBin() {
     fs().emptyBin();
 }
 
+/** "Edit" (Paint for pictures) and "Set as Desktop Background", where they apply. */
+function editItems(n: FsNode): MenuItem[] {
+  if (n.type !== "file") return [];
+  const editor = appToEdit(extOf(n.name));
+  const out: MenuItem[] = editor ? [{ label: "Edit", onClick: () => open(editor.id, { fileId: n.id }) }] : [];
+  if (editor?.id === "mspaint") out.push({ label: "Set as Desktop Background", onClick: () => setWallpaper(n) });
+  return out;
+}
+export function setWallpaper(n: FsNode) {
+  useSettings.getState().update({ wallpaper: n.name, wallpaperImage: n.content, wallpaperPos: "stretch" });
+}
+
 /** Right-click menu for files and folders, shared by the desktop and Explorer. */
 export function nodeMenu(n: FsNode, sel: string[], rename: () => void): MenuItem[] {
   if (n.parentId === BIN)
@@ -155,6 +178,7 @@ export function nodeMenu(n: FsNode, sel: string[], rename: () => void): MenuItem
       bold: true,
       onClick: () => sel.map((id) => fs().nodes[id]).forEach((x) => x && openNode(x)),
     },
+    ...editItems(n),
     "-",
     { label: "Cut", onClick: () => useClipboard.setState({ ids: sel, cut: true }) },
     { label: "Copy", onClick: () => useClipboard.setState({ ids: sel, cut: false }) },

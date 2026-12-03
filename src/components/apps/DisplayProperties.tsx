@@ -6,7 +6,7 @@ import { Icon, cls } from "../../lib/ui";
 import { PICS, childrenOf, extOf, useFs } from "../../store/fs";
 import { SAVERS, WALLPAPERS, useSettings, wallpaperStyle, type SettingsData } from "../../store/settings";
 import { useWindows } from "../../store/windows";
-import { appForExt, type AppProps } from "../../lib/registry";
+import { isImage, type AppProps } from "../../lib/registry";
 import "../../styles/display-properties.css";
 
 const KEYS = ["wallpaper", "wallpaperImage", "wallpaperPos", "bgColor", "saver", "saverWait"] as const;
@@ -31,9 +31,7 @@ export default function DisplayProperties({ win }: AppProps) {
   const [draft, setDraft] = useState(saved);
   const [tab, setTab] = useState<"Desktop" | "Screen Saver">("Desktop");
   const upload = useRef<HTMLInputElement>(null);
-  const pictures = useFs(
-    useShallow((s) => childrenOf(s.nodes, PICS).filter((n) => appForExt(extOf(n.name))?.id === "mspaint")),
-  );
+  const pictures = useFs(useShallow((s) => childrenOf(s.nodes, PICS).filter((n) => isImage(extOf(n.name)))));
   const set = (p: Partial<Draft>) => setDraft((d) => ({ ...d, ...p }));
   const dirty = KEYS.some((k) => draft[k] !== saved[k]);
   const apply = () => useSettings.getState().update(draft);

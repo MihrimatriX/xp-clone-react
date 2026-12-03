@@ -1,4 +1,11 @@
 import type { Nodes } from "./fs";
+import aurora from "../assets/samples/aurora.svg" with { type: "text" };
+import lake from "../assets/samples/lake.svg" with { type: "text" };
+import mountains from "../assets/samples/mountains.svg" with { type: "text" };
+import sunset from "../assets/samples/sunset.svg" with { type: "text" };
+
+// Original drawings, standing in for XP's Sample Pictures. Imported as text and stored as data URLs like any picture.
+const picture = (svg: string) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 
 // Initial disk content. The shell resolves these folders by id, so they stay fixed.
 export const ROOT = "c",
@@ -33,6 +40,16 @@ const SEED: [string, string, string | null, string?][] = [
     "notes.txt",
     DOCS,
     "Things to try:\n* Minesweeper on Expert\n* Paint a picture and save it to My Pictures\n* Type 'help' in Command Prompt",
+  ],
+  ["pic-sunset", "Sunset.svg", PICS, picture(sunset)],
+  ["pic-mountains", "Mountains.svg", PICS, picture(mountains)],
+  ["pic-lake", "Lake.svg", PICS, picture(lake)],
+  ["pic-aurora", "Aurora.svg", PICS, picture(aurora)],
+  [
+    "welcome-doc",
+    "Welcome.rtf",
+    DOCS,
+    '<h2 style="color: #1d3f87">Welcome to WordPad</h2><div>This document is <b>bold</b>, <i>italic</i> and <u>underlined</u> in places, and <span style="color: #c00000">colorful</span> in others.</div><div><br></div><ul><li>Pick a font and size from the format bar.</li><li>Align paragraphs with Ctrl+L, Ctrl+E and Ctrl+R.</li><li>Save with Ctrl+S; documents live in My Documents.</li></ul>',
   ],
   [
     "bootini",

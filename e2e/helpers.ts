@@ -11,7 +11,13 @@ export const APPS: [id: string, title: RegExp][] = [
   ["iexplore", /Internet Explorer/],
   ["display", /Display Properties/],
   ["control", /Control Panel/],
+  ["wordpad", /Document - WordPad/],
+  ["imgview", /Windows Picture and Fax Viewer/],
+  ["taskmgr", /Windows Task Manager/],
 ];
+
+export const PICS_PATH = "C:\\Documents and Settings\\User\\My Documents\\My Pictures";
+export const DOCS_PATH = "C:\\Documents and Settings\\User\\My Documents";
 
 /** Collects console errors and uncaught exceptions so a test can assert the page stayed clean. */
 export function watchErrors(page: Page) {
