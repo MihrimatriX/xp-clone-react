@@ -11,9 +11,13 @@ async function firstExisting(base: string, exts: string[]) {
 }
 
 // Absolute origin for canonical/og:url/og:image; crawlers ignore relative URLs there.
+// SITE_URL wins; otherwise the request's own origin, honouring a reverse proxy's X-Forwarded-* headers.
 function siteUrl(req: Request) {
-  // TODO(human)
-  return process.env.SITE_URL!;
+  if (process.env.SITE_URL) return process.env.SITE_URL.replace(/\/+$/, "");
+  const url = new URL(req.url);
+  const proto = req.headers.get("x-forwarded-proto")?.split(",")[0]?.trim() || url.protocol.slice(0, -1);
+  const host = req.headers.get("x-forwarded-host")?.split(",")[0]?.trim() || url.host;
+  return `${proto}://${host}`;
 }
 
 const server = Bun.serve({

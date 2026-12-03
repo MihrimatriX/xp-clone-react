@@ -25,6 +25,8 @@ export interface Win {
 }
 
 export const TASKBAR_H = 30;
+/** Below this width (phones), resizable windows open maximized; a floating window wouldn't fit anyway. */
+export const COMPACT_W = 640;
 const CASCADE = 24,
   KEEP_VISIBLE = 40;
 
@@ -87,12 +89,12 @@ export const useWindows = create<WinStore>()(
           const last = wins.at(-1);
           let [x, y] = last ? [last.x + CASCADE, last.y + CASCADE] : [40, 30];
           if (x + w > W || y + h > H) x = y = CASCADE; // XP wraps the cascade back to the top-left
+          // On narrow screens the cascade start alone can push the window off the right edge.
+          [x, y] = [clamp(x, 0, Math.max(0, W - w)), clamp(y, 0, Math.max(0, H - h))];
+          const state: WinState = W < COMPACT_W && app.resizable !== false ? "max" : "normal";
           const id = crypto.randomUUID();
           set({
-            wins: [
-              ...wins,
-              { id, appId, title: app.title, x, y, w, h, z: topZ(wins), state: "normal", prev: "normal", props },
-            ],
+            wins: [...wins, { id, appId, title: app.title, x, y, w, h, z: topZ(wins), state, prev: state, props }],
           });
           return id;
         },
