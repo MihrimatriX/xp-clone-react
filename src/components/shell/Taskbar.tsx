@@ -2,10 +2,21 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { apps } from "../../lib/registry";
 import { useSettings } from "../../store/settings";
 import { activeId, useWindows } from "../../store/windows";
-import { openMenu, useDismiss } from "./ContextMenu";
+import { openMenu, useDismiss, type MenuItem } from "./ContextMenu";
 import { StartMenu } from "./StartMenu";
 import { Icon, cls } from "../../lib/ui";
 import { winMenu } from "./Window";
+
+/** Right-click on the empty part of the taskbar. */
+function taskbarMenu(): MenuItem[] {
+  const s = useWindows.getState();
+  const visible = s.wins.filter((w) => w.state !== "min");
+  return [
+    { label: "Show the Desktop", disabled: !visible.length, onClick: () => visible.forEach((w) => s.minimize(w.id)) },
+    "-",
+    { label: "Task Manager", onClick: () => s.open("taskmgr") },
+  ];
+}
 
 export function Taskbar() {
   const wins = useWindows((s) => s.wins);
@@ -17,7 +28,10 @@ export function Taskbar() {
   useEffect(() => {
     // Ctrl+Esc opens Start (the OS may grab the real Windows key first).
     const key = (e: KeyboardEvent) => {
-      if (e.ctrlKey && e.key === "Escape") setStart((v) => !v);
+      if (e.ctrlKey && e.shiftKey && e.key === "Escape") {
+        e.preventDefault();
+        useWindows.getState().open("taskmgr"); // Ctrl+Shift+Esc, where the browser lets it through
+      } else if (e.ctrlKey && e.key === "Escape") setStart((v) => !v);
     };
     addEventListener("keydown", key);
     return () => removeEventListener("keydown", key);
@@ -32,7 +46,12 @@ export function Taskbar() {
         </button>
         {start && <StartMenu close={closeStart} />}
       </div>
-      <div className="tasks">
+      <div
+        className="tasks"
+        onContextMenu={(e) => {
+          if (e.target === e.currentTarget) openMenu(e.clientX, e.clientY, taskbarMenu());
+        }}
+      >
         {wins.map((w) => (
           <button
             key={w.id}

@@ -734,6 +734,13 @@ textarea.rename {
 /* ---------- Explorer ---------- */
 .explorer {
   background: #fff;
+  container-type: inline-size;
+}
+/* On a phone the task pane would take half the window; the files matter more. */
+@container (max-width: 460px) {
+  .explorer .taskpane {
+    display: none;
+  }
 }
 .toolbar,
 .addressbar {
@@ -1276,6 +1283,90 @@ textarea.rename {
 }
 
 /* ---------- Icon files (generated list, one per SVG in assets/icons) ---------- */
+.ico-imgview {
+  --img: url("../assets/icons/imgview.svg");
+}
+.ico-wordpad {
+  --img: url("../assets/icons/wordpad.svg");
+}
+.ico-file-doc {
+  --img: url("../assets/icons/file-doc.svg");
+}
+.ico-file-music {
+  --img: url("../assets/icons/file-music.svg");
+}
+.ico-wmplayer {
+  --img: url("../assets/icons/wmplayer.svg");
+}
+.ico-sol {
+  --img: url("../assets/icons/sol.svg");
+}
+.ico-pv-prev {
+  --img: url("../assets/icons/pv-prev.svg");
+}
+.ico-pv-next {
+  --img: url("../assets/icons/pv-next.svg");
+}
+.ico-pv-fit {
+  --img: url("../assets/icons/pv-fit.svg");
+}
+.ico-pv-actual {
+  --img: url("../assets/icons/pv-actual.svg");
+}
+.ico-pv-slideshow {
+  --img: url("../assets/icons/pv-slideshow.svg");
+}
+.ico-pv-zoomin {
+  --img: url("../assets/icons/pv-zoomin.svg");
+}
+.ico-pv-zoomout {
+  --img: url("../assets/icons/pv-zoomout.svg");
+}
+.ico-pv-rotcw {
+  --img: url("../assets/icons/pv-rotcw.svg");
+}
+.ico-pv-rotccw {
+  --img: url("../assets/icons/pv-rotccw.svg");
+}
+.ico-pv-delete {
+  --img: url("../assets/icons/pv-delete.svg");
+}
+.ico-pv-copy {
+  --img: url("../assets/icons/pv-copy.svg");
+}
+.ico-pv-wallpaper {
+  --img: url("../assets/icons/pv-wallpaper.svg");
+}
+.ico-taskmgr {
+  --img: url("../assets/icons/taskmgr.svg");
+}
+.ico-wp-save {
+  --img: url("../assets/icons/wp-save.svg");
+}
+.ico-wp-clock {
+  --img: url("../assets/icons/wp-clock.svg");
+}
+.ico-wp-bold {
+  --img: url("../assets/icons/wp-bold.svg");
+}
+.ico-wp-italic {
+  --img: url("../assets/icons/wp-italic.svg");
+}
+.ico-wp-underline {
+  --img: url("../assets/icons/wp-underline.svg");
+}
+.ico-wp-left {
+  --img: url("../assets/icons/wp-left.svg");
+}
+.ico-wp-center {
+  --img: url("../assets/icons/wp-center.svg");
+}
+.ico-wp-right {
+  --img: url("../assets/icons/wp-right.svg");
+}
+.ico-wp-bullets {
+  --img: url("../assets/icons/wp-bullets.svg");
+}
 .ico-face-smile {
   --img: url("../assets/icons/face-smile.svg");
 }

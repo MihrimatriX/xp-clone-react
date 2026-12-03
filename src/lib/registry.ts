@@ -9,7 +9,12 @@ import Explorer from "../components/apps/Explorer";
 import InternetExplorer from "../components/apps/InternetExplorer";
 import Minesweeper from "../components/apps/Minesweeper";
 import Notepad from "../components/apps/Notepad";
+import MediaPlayer from "../components/apps/MediaPlayer";
 import Paint from "../components/apps/Paint";
+import Solitaire from "../components/apps/Solitaire";
+import PictureViewer from "../components/apps/PictureViewer";
+import TaskManager from "../components/apps/TaskManager";
+import WordPad from "../components/apps/WordPad";
 
 export type AppProps = { win: Win };
 interface AppDef {
@@ -21,7 +26,11 @@ interface AppDef {
   resizable?: boolean; // defaults to true
   singleInstance?: boolean;
   opens?: string[]; // file extensions this app handles
+  edits?: string[]; // extensions it offers "Edit" for in the right-click menu
 }
+
+const IMAGES = ["png", "jpg", "jpeg", "bmp", "gif"]; // what Paint can edit
+const PICTURES = [...IMAGES, "svg"]; // what the viewer and the desktop background can show
 
 const list: AppDef[] = [
   { id: "explorer", title: "Windows Explorer", icon: "folder", component: Explorer, defaultSize: { w: 680, h: 480 } },
@@ -51,12 +60,51 @@ const list: AppDef[] = [
     resizable: false,
   },
   {
+    id: "sol",
+    title: "Solitaire",
+    icon: "sol",
+    component: Solitaire,
+    defaultSize: { w: 620, h: 560 },
+  },
+  {
+    id: "wmplayer",
+    title: "Windows Media Player",
+    icon: "wmplayer",
+    component: MediaPlayer,
+    defaultSize: { w: 620, h: 460 },
+    opens: ["tune", "mp3", "wav", "ogg"],
+  },
+  {
     id: "mspaint",
     title: "Paint",
     icon: "paint",
     component: Paint,
     defaultSize: { w: 760, h: 580 },
-    opens: ["png", "jpg", "jpeg", "bmp", "gif"],
+    edits: IMAGES,
+  },
+  {
+    id: "imgview",
+    title: "Windows Picture and Fax Viewer",
+    icon: "imgview",
+    component: PictureViewer,
+    defaultSize: { w: 640, h: 520 },
+    opens: PICTURES,
+  },
+  {
+    id: "wordpad",
+    title: "WordPad",
+    icon: "wordpad",
+    component: WordPad,
+    defaultSize: { w: 680, h: 500 },
+    opens: ["rtf"],
+  },
+  {
+    id: "taskmgr",
+    title: "Windows Task Manager",
+    icon: "taskmgr",
+    component: TaskManager,
+    defaultSize: { w: 420, h: 460 },
+    singleInstance: true,
   },
   {
     id: "iexplore",
@@ -95,3 +143,5 @@ const list: AppDef[] = [
 
 export const apps: Record<string, AppDef> = Object.fromEntries(list.map((a) => [a.id, a]));
 export const appForExt = (ext: string) => list.find((a) => a.opens?.includes(ext));
+export const appToEdit = (ext: string) => list.find((a) => a.edits?.includes(ext));
+export const isImage = (ext: string) => PICTURES.includes(ext);

@@ -1,0 +1,101 @@
+.wordpad {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #ece9d8;
+}
+.wp-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 2px 4px;
+  border-bottom: 1px solid #d6d2c2;
+}
+.wordpad .wp-btn {
+  width: 23px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 2px;
+}
+.wordpad .wp-btn:hover {
+  border-color: #8aa6d6;
+  --bg: #f4f7fd;
+}
+.wordpad .wp-btn.on {
+  border-color: #6f8dc2;
+  --bg: #dbe4f5;
+}
+.wp-sep {
+  width: 1px;
+  height: 18px;
+  margin: 0 4px;
+  background: #b8b4a4;
+  box-shadow: 1px 0 #fff;
+}
+.wp-font {
+  width: 150px;
+}
+.wp-size {
+  width: 52px;
+}
+.wp-colors {
+  display: inline-grid;
+  grid-template-columns: repeat(5, 9px);
+  gap: 1px;
+  margin-left: 4px;
+}
+.wordpad .wp-color {
+  width: 9px;
+  height: 9px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid #808080;
+  border-radius: 0;
+}
+.wp-ruler {
+  flex: none;
+  height: 16px;
+  margin: 0 0 1px;
+  background:
+    repeating-linear-gradient(90deg, #000 0 1px, transparent 1px 96px) 24px 10px / 100% 6px no-repeat,
+    repeating-linear-gradient(90deg, #808080 0 1px, transparent 1px 12px) 24px 12px / 100% 3px no-repeat,
+    linear-gradient(#fff, #fff) 22px 2px / calc(100% - 44px) 12px no-repeat,
+    #ece9d8;
+}
+.wp-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: #fff;
+  border: 1px solid #7f9db9;
+}
+.wp-page {
+  min-height: 100%;
+  box-sizing: border-box;
+  padding: 6px 22px;
+  outline: none;
+  font:
+    10pt Arial,
+    sans-serif;
+  color: #000;
+  user-select: text;
+  cursor: text;
+}
+.wp-page ul {
+  margin: 0;
+  padding-left: 24px;
+}
+.wordpad .status-bar-field:first-child {
+  flex: 1;
+}
+.wordpad .wp-num {
+  flex: none;
+  width: 40px;
+  text-align: center;
+}

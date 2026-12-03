@@ -6,13 +6,15 @@ React 19, TypeScript, Bun, [xp.css](https://botoxparty.github.io/XP.css/), react
 
 ![Başlat menüsü ve Belgelerim açık masaüstü](docs/screenshots/desktop.png)
 
-| Açılış                                                                  | Hoş Geldiniz                                                        |
-| ----------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| ![Açılış ekranı](docs/screenshots/boot.png)                             | ![Hoş Geldiniz ekranı](docs/screenshots/login.png)                  |
-| **Paint, Notepad, Hesap Makinesi, Mayın Tarlası**                       | **Internet Explorer ve Komut İstemi**                               |
-| ![Uygulamalar](docs/screenshots/apps.png)                               | ![Internet Explorer ve Komut İstemi](docs/screenshots/internet.png) |
-| **Denetim Masası ve Görüntü Özellikleri**                               |                                                                     |
-| ![Denetim Masası ve Görüntü Özellikleri](docs/screenshots/settings.png) |                                                                     |
+| Açılış                                                                  | Hoş Geldiniz                                                                    |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| ![Açılış ekranı](docs/screenshots/boot.png)                             | ![Hoş Geldiniz ekranı](docs/screenshots/login.png)                              |
+| **Paint, Notepad, Hesap Makinesi, Mayın Tarlası**                       | **Internet Explorer ve Komut İstemi**                                           |
+| ![Uygulamalar](docs/screenshots/apps.png)                               | ![Internet Explorer ve Komut İstemi](docs/screenshots/internet.png)             |
+| **Denetim Masası ve Görüntü Özellikleri**                               | **WordPad, Resim ve Faks Görüntüleyicisi, Görev Yöneticisi**                    |
+| ![Denetim Masası ve Görüntü Özellikleri](docs/screenshots/settings.png) | ![WordPad, Resim Görüntüleyici ve Görev Yöneticisi](docs/screenshots/tools.png) |
+| **Solitaire ve Windows Media Player**                                   |                                                                                 |
+| ![Solitaire ve Media Player](docs/screenshots/games.png)                |                                                                                 |
 
 > Arayüz, gerçek XP gibi İngilizcedir. Bu belgede Türkçe adlarının yanında arayüzdeki İngilizce adları da verildi.
 
@@ -35,6 +37,7 @@ React 19, TypeScript, Bun, [xp.css](https://botoxparty.github.io/XP.css/), react
   - sürükleme ve boyutlandırma,
   - başlık çubuğuna çift tıklayınca ekranı kaplama,
   - görev çubuğuna küçültme ve Alt+F4 ile kapatma,
+  - 640 px'ten dar ekranlarda (telefon) boyutlandırılabilen pencereler ekranı kaplayarak açılır, diğerleri ekrana sığacak yere konur,
   - başlık simgesinde ve görev çubuğu düğmesinin sağ tık menüsünde pencere menüsü.
 - Görev çubuğu: başlat düğmesi, görev düğmeleri ve bildirim alanı. Bildirim alanında şunlar bulunur:
   - gizli simgeleri açan "<" düğmesi,
@@ -50,21 +53,27 @@ React 19, TypeScript, Bun, [xp.css](https://botoxparty.github.io/XP.css/), react
 
 **Uygulamalar**
 
-| Uygulama            | Neler çalışıyor                                                                                                                                                                            |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Windows Gezgini     | Görev bölmesi, Geri/İleri/Yukarı, adres çubuğu, Simgeler / Liste / Ayrıntılar görünümleri, kes-kopyala-yapıştır, yeniden adlandır, sil                                                     |
-| Notepad             | XP tarzı dosya penceresiyle Aç / Kaydet / Farklı Kaydet, Word Wrap, Saat/Tarih (F5), kaydedilmemiş değişiklik uyarısı                                                                      |
-| Hesap Makinesi      | Bellek tuşları, %, karekök ve 1/x ile standart mod                                                                                                                                         |
-| Mayın Tarlası       | Beginner / Intermediate / Expert / Custom seviyeleri, bayrak ve ? işaretleri, en iyi süreler, F2 ile yeni oyun                                                                             |
-| Paint               | Kalem, fırça, sprey, silgi, doldurma, renk seçici, metin, çizgi, dikdörtgen ve elips araçları; renk paleti; PNG olarak Resimlerim'e kaydetme                                               |
-| Internet Explorer 7 | Sekmeler, geçmiş, Giriş, Yenile/Durdur, arama kutusu, sık kullanılanlar. Çerçeve içinde açılmayı reddeden siteler için "görüntülenemiyor" sayfası ve "Open in Real Browser Tab" bağlantısı |
-| Komut İstemi        | Ortak dosya sistemi üzerinde `CD DIR TYPE MD RD DEL ECHO CLS DATE TIME VER START HELP EXIT` komutları, ↑/↓ ile komut geçmişi                                                               |
-| Görüntü Özellikleri | Canlı önizleme ile duvar kâğıdı (hazır, Resimlerim'den ya da yüklenen), konum, arka plan rengi, ekran koruyucu ve bekleme süresi                                                           |
-| Denetim Masası      | Görüntü, Sistem, Kullanıcı Hesapları (kullanıcı adını değiştirir), Program Ekle/Kaldır                                                                                                     |
+| Uygulama            | Neler çalışıyor                                                                                                                                                                                                 |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Windows Gezgini     | Görev bölmesi, Geri/İleri/Yukarı, adres çubuğu, Simgeler / Liste / Ayrıntılar görünümleri, kes-kopyala-yapıştır, yeniden adlandır, sil                                                                          |
+| Notepad             | XP tarzı dosya penceresiyle Aç / Kaydet / Farklı Kaydet, Word Wrap, Saat/Tarih (F5), kaydedilmemiş değişiklik uyarısı                                                                                           |
+| Hesap Makinesi      | Bellek tuşları, %, karekök ve 1/x ile standart mod                                                                                                                                                              |
+| Mayın Tarlası       | Beginner / Intermediate / Expert / Custom seviyeleri, bayrak ve ? işaretleri, en iyi süreler, F2 ile yeni oyun                                                                                                  |
+| Paint               | Kalem, fırça, sprey, silgi, doldurma, renk seçici, metin, çizgi, dikdörtgen ve elips araçları; renk paleti; PNG olarak Resimlerim'e kaydetme. Resimlerde sağ tık > Edit ile açılır                              |
+| Resim Görüntüleyici | Klasördeki resimler arasında Önceki/Sonraki, Best Fit / Actual Size / yakınlaştırma, döndürme (dosyaya kaydedilir), slayt gösterisi (F11), sil, Copy To, masaüstü arka planı yap, Paint'te düzenle              |
+| WordPad             | Yazı tipi ve boyutu, kalın/italik/altı çizili, renk, hizalama, madde işaretleri; araç çubuğu, biçim çubuğu, cetvel ve durum çubuğu; `.rtf` olarak kaydetme                                                      |
+| Görev Yöneticisi    | Applications (End Task, Switch To, New Task), Processes (End Process kaydetmeden kapatır), Performance (CPU grafiği, tarayıcı deposunun gerçek doluluğu). Görev çubuğunda sağ tık ya da Ctrl+Shift+Esc          |
+| Solitaire           | Klondike: sürükle-bırak (dokunmatik de), çift tıkla temele gönderme, Draw One / Draw Three, üç kart arkası, geri alma, Windows standart puanlaması ve süre bonusu, otomatik bitirme, zıplayan kartlarla kazanma |
+| Media Player        | Müziğim'deki şarkılar listesi, oynat/duraklat/durdur/önceki/sonraki, sarma, ses, karıştır, tekrarla; Bars / Scope / Ambience görselleştirmeleri; File > Open ile bilgisayardaki ses dosyaları                   |
+| Internet Explorer 7 | Sekmeler, geçmiş, Giriş, Yenile/Durdur, arama kutusu, sık kullanılanlar. Çerçeve içinde açılmayı reddeden siteler için "görüntülenemiyor" sayfası ve "Open in Real Browser Tab" bağlantısı                      |
+| Komut İstemi        | Ortak dosya sistemi üzerinde `CD DIR TYPE MD RD DEL ECHO CLS DATE TIME VER START HELP EXIT` komutları, ↑/↓ ile komut geçmişi                                                                                    |
+| Görüntü Özellikleri | Canlı önizleme ile duvar kâğıdı (hazır, Resimlerim'den ya da yüklenen), konum, arka plan rengi, ekran koruyucu ve bekleme süresi                                                                                |
+| Denetim Masası      | Görüntü, Sistem, Kullanıcı Hesapları (kullanıcı adını değiştirir), Program Ekle/Kaldır                                                                                                                          |
 
 **Klavye**
 
 - Ctrl+Esc başlat menüsünü açar, Alt+F4 etkin pencereyi kapatır, Esc menüleri ve iletişim kutularını kapatır.
+- Ctrl+Shift+Esc Görev Yöneticisi'ni açar (tarayıcı tuşu bırakırsa).
 - Dosyalarda Enter, Del, F2 ve Ctrl+A / C / X / V çalışır.
 - Gezgin'de Backspace bir üst klasöre çıkar.
 
@@ -76,7 +85,7 @@ docker compose up -d --build
 
 Uygulama 3000 numaralı portu dinler. Nginx Proxy Manager'da yönlendirme adresi olarak `http://<sunucu>:3000` girin.
 
-[docker-compose.yml](docker-compose.yml) içindeki `SITE_URL` değerini sitenin herkese açık adresiyle değiştirin (sonda `/` olmadan). Canonical bağlantısı ile Open Graph `og:url` ve `og:image` adresleri bundan üretilir; paylaşım önizlemeleri mutlak adres ister.
+[docker-compose.yml](docker-compose.yml) içindeki `SITE_URL` değerini sitenin herkese açık adresiyle değiştirin (sonda `/` olmadan). Canonical bağlantısı ile Open Graph `og:url` ve `og:image` adresleri bundan üretilir; paylaşım önizlemeleri mutlak adres ister. `SITE_URL` boş bırakılırsa sunucu isteğin kendi adresini kullanır (ters vekil arkasında `X-Forwarded-Proto` ve `X-Forwarded-Host` başlıklarına bakar).
 
 Ana makinede port açmak istemiyorsanız container'ı NPM ile aynı Docker ağına alın:
 
@@ -98,13 +107,16 @@ Ana makinede port açmak istemiyorsanız container'ı NPM ile aynı Docker ağı
 ```bash
 bun install
 bun run dev        # http://localhost:3000, anında yenilemeli
-bun test           # dosya sistemi, Hesap Makinesi, Mayın Tarlası, Komut İstemi, simge ızgarası
+bun test           # dosya sistemi, Hesap Makinesi, Mayın Tarlası, Komut İstemi, simge ızgarası, Solitaire, .tune, WordPad, Görev Yöneticisi
+bun run e2e        # Playwright ile tarayıcı testleri (ilk seferde: bunx playwright install chromium)
 bun run typecheck
 bun run lint       # ESLint (typescript-eslint + react-hooks) ve Prettier kontrolü
 bun run format     # Prettier ile biçimlendir (printWidth 120)
 bun run build      # dist/ içine statik paket
 bun start          # production sunucusu (Docker imajıyla aynı)
 ```
+
+`main`'e her push ve her pull request'te [ci.yml](.github/workflows/ci.yml) tip kontrolünü, lint'i, birim testlerini ve Playwright testlerini çalıştırır. Playwright testleri `e2e/` klasöründedir ve `.e2e.ts` ile biter, böylece `bun test` onları almaz. Masaüstü (1280×800) ve telefon (Pixel 7) görünümü için ayrı projeler var.
 
 `dist/` herhangi bir statik sunucuda, alt klasörde de çalışır. Tek fark: `public/wallpapers/` içinde fotoğraf yoksa Bliss yerine düz renk görünür (çizilmiş tepe yalnızca sunucuda). `main`'e her push [GitHub Pages](https://mihrimatrix.github.io/xp-clone-react/)'e yayınlanır ([pages.yml](.github/workflows/pages.yml)). Paylaşım önizlemeleri için `SITE_URL=https://alan.adi bun run build` ile derleyin.
 
@@ -128,6 +140,8 @@ src/
   styles/           global.css ve uygulama başına bir CSS dosyası
   store/            zustand store'ları: fs (sanal dosya sistemi), windows, settings, hepsi kalıcı
   assets/icons/     elle çizilmiş SVG simgeler (styles/global.css içindeki .ico-<ad> sınıfları)
+  assets/samples/   Resimlerim'e konan özgün örnek resimler (SVG)
+e2e/                Playwright testleri (playwright.config.ts)
 ```
 
 Durum `localStorage`'da (dosyalar, ayarlar) ve `sessionStorage`'da (açık pencereler) tutulur. Makineyi sıfırlamak için sitenin verilerini temizleyin.
@@ -172,6 +186,15 @@ Durum `localStorage`'da (dosyalar, ayarlar) ve `sessionStorage`'da (açık pence
 - **Paint:** Ana tuval ile şeffaf bir önizleme tuvali kullanır. Kalem ve dolgu araçları kenarları yumuşatılmamış pikseller basar (Bresenham çizgi, satır tabanlı flood fill). Dosyalar sanal diske PNG data URL olarak yazılır.
 - **Internet Explorer 7:** Her sekmenin kendi geçmişi ve yükleme durumu vardır. Siteler sandbox'lı bir `<iframe>` içinde açılır. 15 saniyede yüklenmeyen sayfa hata sayfasına düşer. `about:home` ile `about:tabs` React bileşenleridir.
 
+**Yeni uygulamalar.**
+
+- **Solitaire:** Kurallar ve puanlama `lib/solitaire.ts` içinde saf fonksiyonlardır; her hamle yeni bir `Game` nesnesi döner, bu yüzden geri alma eski durumları bir yığında tutmaktan ibarettir. Oyun numarası tohumlu bir PRNG'ye gider, aynı numara aynı dağıtımı verir (e2e testi buna dayanır). Sürükleme pointer olaylarıyla yapılır; bırakılan kart, kabul eden yığınlar içinde en çok üst üste bindiği yığına gider. Dar pencerede masa `scale` ile küçülür.
+- **Media Player ve `.tune`:** Müziğim'deki şarkılar `.tune` dosyalarıdır: Notepad'de okunabilen küçük bir nota metni (`lib/tune.ts` formatı açıklar). Media Player bunları Web Audio osilatörleriyle çalar; bilgisayardan açılan ses dosyaları `<audio>` ile çalınır. İkisi de aynı `AnalyserNode`'dan geçer ve görselleştirmeler oradan beslenir. Şarkılar bu proje için yazılmış özgün ezgilerdir.
+- **WordPad:** Belgeler `.rtf` uzantılı dosyalarda izin listesine göre süzülmüş HTML olarak saklanır. Sanal diskteki her dosya (Notepad ile yazılmış olanlar dahil) açılırken `lib/wordpad.ts` ile temizlenir: yalnızca biçim etiketleri ve güvenli `style` özellikleri kalır.
+- **Resim Görüntüleyici:** Resimlere çift tıklayınca artık Paint yerine bu açılır, XP'deki gibi. SVG örnek resimler yalnızca görüntülenir; döndürme onları piksele çevireceği için kapalıdır.
+- **Görev Yöneticisi:** Süreç listesi açık pencerelerden üretilir (`lib/taskmgr.ts`). CPU grafiği bir benzetimdir; disk göstergesi ise `localStorage`'ın gerçek doluluğunu gösterir.
+- **Eski kayıtlar:** `useFs` artık sürüm 2'dir. Daha önce kaydedilmiş bir disk açıldığında hiçbir dosyası silinmez, yalnızca sonradan eklenen örnek dosyalar (resimler, şarkılar, Welcome.rtf) eklenir.
+
 **Sesler.** `sound.ts` önce `public/sounds/` altındaki dosyayı dener. Dosya yoksa (sunucu 204 döner) özgün tonları Web Audio osilatörleriyle sentezler.
 
 **Stiller.** Temel XP görünümü xp.css'ten gelir. `styles/global.css` yalnızca xp.css'in kapsamadıklarını ekler: kabuk, menüler, iletişim kutuları ve `.ico-*` simge sınıfları. Her uygulama `styles/` altındaki kendi CSS dosyasını, kendi sınıf önekiyle import eder. Kendi çizilen butonlar `.flat` sınıfıyla xp.css buton stilinden çıkar.
@@ -187,6 +210,7 @@ Durum `localStorage`'da (dosyalar, ayarlar) ve `sessionStorage`'da (açık pence
 2. `src/lib/registry.ts` içindeki `list` dizisine bir kayıt ekleyin:
    - `id` aynı zamanda Çalıştır ve Komut İstemi'ndeki komut adıdır.
    - `opens`, dosya uzantılarını bu uygulamaya bağlar. Dosya simgeleri de buradan belirlenir.
+   - `edits`, sağ tık menüsüne bu uygulamayla açan bir "Edit" ekler (Paint resimler için böyle).
 3. İsteğe bağlı:
    - bir simge: `src/assets/icons/<ad>.svg` dosyası ve `src/styles/global.css` içine bir `.ico-<ad>` satırı,
    - başlat menüsünde bir yer: `src/components/shell/StartMenu.tsx` içindeki `PROGRAMS` listesi.

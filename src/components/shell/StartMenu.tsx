@@ -12,7 +12,7 @@ import { Icon, cls } from "../../lib/ui";
 type Entry = { label: string; icon: string; app: string; props?: WinProps; sub?: string; bold?: boolean };
 
 const PINNED: Entry = { label: "Internet", sub: "Internet Explorer", icon: "globe", app: "iexplore", bold: true };
-const DEFAULT_FREQUENT = ["notepad", "calc", "mspaint", "winmine", "cmd"];
+const DEFAULT_FREQUENT = ["wmplayer", "notepad", "mspaint", "sol", "calc", "cmd"];
 const folder = (label: string, icon: string, folderId: string): Entry => ({
   label,
   icon,
@@ -31,9 +31,10 @@ const PLACES: (Entry | "-")[] = [
   { label: "Run...", icon: "run", app: "run" },
 ];
 const PROGRAMS: (string | { group: string; apps: string[] })[] = [
-  { group: "Accessories", apps: ["calc", "cmd", "notepad", "mspaint"] },
-  { group: "Games", apps: ["winmine"] },
+  { group: "Accessories", apps: ["calc", "cmd", "notepad", "mspaint", "wordpad"] },
+  { group: "Games", apps: ["sol", "winmine"] },
   "iexplore",
+  "wmplayer",
 ];
 
 export function StartMenu({ close }: { close: () => void }) {

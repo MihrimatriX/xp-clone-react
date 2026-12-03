@@ -84,3 +84,14 @@ test("paths resolve like DOS", () => {
   expect(resolvePath(n, "Read Me.txt\\x", DESKTOP)).toBeUndefined();
   expect(resolvePath(n, "nope", DESKTOP)).toBeUndefined();
 });
+
+test("an older saved disk gains new seed files on migration without losing its own", async () => {
+  const { seed } = await import("./seed");
+  const migrate = useFs.persist.getOptions().migrate!;
+  const old = seed();
+  delete old["pic-sunset"];
+  old["mine"] = { id: "mine", name: "mine.txt", type: "file", parentId: "docs", content: "x", mtime: 0 };
+  const out = (await migrate({ nodes: old }, 1)) as { nodes: Record<string, unknown> };
+  expect(out.nodes["pic-sunset"]).toBeDefined();
+  expect(out.nodes["mine"]).toBeDefined();
+});

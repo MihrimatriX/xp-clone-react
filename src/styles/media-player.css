@@ -1,0 +1,177 @@
+.wmp {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(#24365e, #0d1830);
+  color: #dfe8ff;
+  outline: none;
+}
+.wmp .menubar {
+  background: #ece9d8;
+  color: #000;
+}
+.wmp-head {
+  flex: none;
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  padding: 5px 10px;
+  background: linear-gradient(#3b5a98, #253f73);
+  border-bottom: 1px solid #0a1630;
+  white-space: nowrap;
+}
+.wmp-head b {
+  color: #fff;
+}
+.wmp-head span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wmp-viz-name {
+  margin-left: auto;
+  color: #9fb4e0;
+}
+.wmp-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+}
+.wmp-canvas {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 1px solid #0a1630;
+  border-radius: 3px;
+  background: #000;
+}
+.wmp-list {
+  flex: none;
+  width: 190px;
+  margin: 0;
+  padding: 2px 0;
+  overflow: auto;
+  list-style: none;
+  border: 1px solid #0a1630;
+  border-radius: 3px;
+  background: #0c1426;
+}
+.wmp-list li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  cursor: default;
+  white-space: nowrap;
+}
+.wmp-list li span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wmp-list li:hover {
+  background: #1b2b4f;
+}
+.wmp-list li.current {
+  background: #2f5ec4;
+  color: #fff;
+}
+.wmp-list li.empty {
+  white-space: normal;
+  color: #8193bd;
+}
+/* A tiny animated equalizer marks the playing song. */
+.wmp-eq {
+  width: 10px;
+  height: 10px;
+  background:
+    linear-gradient(#9fe1ff, #9fe1ff) 0 100% / 2px 60% no-repeat,
+    linear-gradient(#9fe1ff, #9fe1ff) 4px 100% / 2px 100% no-repeat,
+    linear-gradient(#9fe1ff, #9fe1ff) 8px 100% / 2px 40% no-repeat;
+  animation: wmp-eq 0.7s steps(3) infinite alternate;
+}
+@keyframes wmp-eq {
+  to {
+    background-size:
+      2px 30%,
+      2px 50%,
+      2px 100%;
+  }
+}
+.wmp-seek {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  font-variant-numeric: tabular-nums;
+}
+.wmp-seek input {
+  flex: 1;
+}
+.wmp-controls {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px 8px;
+}
+.wmp .wmp-btn {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #1d2b4d;
+  --bg: radial-gradient(circle at 35% 30%, #ffffff, #c8d4ee 55%, #8c9fc9);
+  --shadow: inset 0 0 0 1px #4d6494, 0 1px 2px rgb(0 0 0 / 0.5);
+}
+.wmp .wmp-btn svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+.wmp .wmp-btn.big {
+  width: 40px;
+  height: 40px;
+  --bg: radial-gradient(circle at 35% 30%, #c8f7c0, #4fbf3f 55%, #22781a);
+  --shadow: inset 0 0 0 1px #1a5a14, 0 1px 3px rgb(0 0 0 / 0.6);
+  color: #fff;
+}
+.wmp .wmp-btn.big svg {
+  width: 22px;
+  height: 22px;
+}
+.wmp .wmp-btn:hover {
+  filter: brightness(1.08);
+}
+.wmp .wmp-btn:active {
+  filter: brightness(0.9);
+}
+.wmp .wmp-btn.on {
+  --bg: radial-gradient(circle at 35% 30%, #fff3c4, #f5c242 55%, #b07d10);
+}
+.wmp-gap {
+  width: 10px;
+}
+.wmp-volume {
+  width: 90px;
+}
+/* Narrow windows (phones) drop the playlist beside the visualization. */
+@container (max-width: 460px) {
+  .wmp-list {
+    display: none;
+  }
+}
+.wmp {
+  container-type: inline-size;
+}
+.wmp .wmp-btn,
+.wmp .wmp-volume {
+  flex: none;
+}
+.wmp input.wmp-volume {
+  width: 90px;
+}

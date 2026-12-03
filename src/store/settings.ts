@@ -34,6 +34,8 @@ export interface SettingsData {
   recent: string[]; // app ids, most recent first
   lastRun: string; // pre-filled in the Run dialog
   mines: MineSettings;
+  sol: { draw: 1 | 3; back: number };
+  wmp: { volume: number; viz: string; shuffle: boolean; repeat: boolean };
 }
 
 export const useSettings = create<SettingsData & { update(p: Partial<SettingsData>): void }>()(
@@ -51,6 +53,8 @@ export const useSettings = create<SettingsData & { update(p: Partial<SettingsDat
       recent: [],
       lastRun: "",
       mines: { w: 9, h: 9, mines: 10, marks: true, records: {} },
+      sol: { draw: 1, back: 0 },
+      wmp: { volume: 0.8, viz: "Bars", shuffle: false, repeat: false },
       // Braces: persist's set returns a promise.
       update: (p) => {
         set(p);
