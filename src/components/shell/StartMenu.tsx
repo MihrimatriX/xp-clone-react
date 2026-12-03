@@ -32,8 +32,9 @@ const PLACES: (Entry | "-")[] = [
 ];
 const PROGRAMS: (string | { group: string; apps: string[] })[] = [
   { group: "Accessories", apps: ["calc", "cmd", "notepad", "mspaint", "wordpad"] },
-  { group: "Games", apps: ["winmine"] },
+  { group: "Games", apps: ["sol", "winmine"] },
   "iexplore",
+  "wmplayer",
 ];
 
 export function StartMenu({ close }: { close: () => void }) {

@@ -14,6 +14,8 @@ export const APPS: [id: string, title: RegExp][] = [
   ["wordpad", /Document - WordPad/],
   ["imgview", /Windows Picture and Fax Viewer/],
   ["taskmgr", /Windows Task Manager/],
+  ["sol", /Solitaire/],
+  ["wmplayer", /Windows Media Player/],
 ];
 
 export const PICS_PATH = "C:\\Documents and Settings\\User\\My Documents\\My Pictures";

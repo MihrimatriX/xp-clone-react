@@ -31,7 +31,7 @@
 .pv-empty {
   color: #808080;
 }
-.pv-toolbar {
+.picture-viewer .pv-toolbar {
   flex: none;
   display: flex;
   justify-content: center;
@@ -42,7 +42,7 @@
   border-top: 1px solid #c4cfe2;
   background: linear-gradient(#f6f9ff, #dbe6f9);
 }
-.pv-tool {
+.picture-viewer .pv-tool {
   width: 28px;
   height: 28px;
   min-width: 0;
@@ -52,14 +52,14 @@
   border: 1px solid transparent;
   border-radius: 3px;
 }
-.pv-tool:hover:not(:disabled) {
+.picture-viewer .pv-tool:hover:not(:disabled) {
   border-color: #8aa6d6;
   --bg: linear-gradient(#fff, #e2ebfa);
 }
-.pv-tool:active:not(:disabled) {
+.picture-viewer .pv-tool:active:not(:disabled) {
   --bg: #c9d8f3;
 }
-.pv-tool:disabled {
+.picture-viewer .pv-tool:disabled {
   opacity: 0.4;
 }
 .pv-sep {

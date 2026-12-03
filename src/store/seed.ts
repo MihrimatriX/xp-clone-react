@@ -3,6 +3,7 @@ import aurora from "../assets/samples/aurora.svg" with { type: "text" };
 import lake from "../assets/samples/lake.svg" with { type: "text" };
 import mountains from "../assets/samples/mountains.svg" with { type: "text" };
 import sunset from "../assets/samples/sunset.svg" with { type: "text" };
+import { TUNES } from "./tunes";
 
 // Original drawings, standing in for XP's Sample Pictures. Imported as text and stored as data URLs like any picture.
 const picture = (svg: string) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
@@ -45,6 +46,12 @@ const SEED: [string, string, string | null, string?][] = [
   ["pic-mountains", "Mountains.svg", PICS, picture(mountains)],
   ["pic-lake", "Lake.svg", PICS, picture(lake)],
   ["pic-aurora", "Aurora.svg", PICS, picture(aurora)],
+  ...Object.entries(TUNES).map(([name, text], i): [string, string, string, string] => [
+    `tune-${i + 1}`,
+    name,
+    "music",
+    text,
+  ]),
   [
     "welcome-doc",
     "Welcome.rtf",

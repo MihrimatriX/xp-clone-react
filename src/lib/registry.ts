@@ -9,7 +9,9 @@ import Explorer from "../components/apps/Explorer";
 import InternetExplorer from "../components/apps/InternetExplorer";
 import Minesweeper from "../components/apps/Minesweeper";
 import Notepad from "../components/apps/Notepad";
+import MediaPlayer from "../components/apps/MediaPlayer";
 import Paint from "../components/apps/Paint";
+import Solitaire from "../components/apps/Solitaire";
 import PictureViewer from "../components/apps/PictureViewer";
 import TaskManager from "../components/apps/TaskManager";
 import WordPad from "../components/apps/WordPad";
@@ -56,6 +58,21 @@ const list: AppDef[] = [
     component: Minesweeper,
     defaultSize: { w: 170, h: 250 },
     resizable: false,
+  },
+  {
+    id: "sol",
+    title: "Solitaire",
+    icon: "sol",
+    component: Solitaire,
+    defaultSize: { w: 620, h: 560 },
+  },
+  {
+    id: "wmplayer",
+    title: "Windows Media Player",
+    icon: "wmplayer",
+    component: MediaPlayer,
+    defaultSize: { w: 620, h: 460 },
+    opens: ["tune", "mp3", "wav", "ogg"],
   },
   {
     id: "mspaint",

@@ -14,34 +14,21 @@
   padding: 2px 4px;
   border-bottom: 1px solid #d6d2c2;
 }
-.wp-btn {
-  min-width: 0;
+.wordpad .wp-btn {
   width: 23px;
   height: 22px;
-  padding: 0;
   display: grid;
   place-items: center;
   border: 1px solid transparent;
   border-radius: 2px;
-  background: transparent;
-  font:
-    bold 13px/1 "Times New Roman",
-    serif;
-  color: #000;
 }
-.wp-btn[aria-label^="Italic"] {
-  font-style: italic;
-}
-.wp-btn[aria-label^="Underline"] {
-  text-decoration: underline;
-}
-.wp-btn:hover {
+.wordpad .wp-btn:hover {
   border-color: #8aa6d6;
-  background: #f4f7fd;
+  --bg: #f4f7fd;
 }
-.wp-btn.on {
+.wordpad .wp-btn.on {
   border-color: #6f8dc2;
-  background: #dbe4f5;
+  --bg: #dbe4f5;
 }
 .wp-sep {
   width: 1px;
@@ -62,7 +49,7 @@
   gap: 1px;
   margin-left: 4px;
 }
-.wp-color {
+.wordpad .wp-color {
   width: 9px;
   height: 9px;
   min-width: 0;
