@@ -76,7 +76,7 @@ export default function TaskManager({ win }: AppProps) {
   const [disk, setDisk] = useState(() => storageBytes(localStorage));
   const s = useWindows.getState();
 
-  const tasks = wins.filter((w) => w.id !== win.id && w.appId !== "run");
+  const tasks = wins.filter((w) => w.appId !== "run"); // XP lists Task Manager itself too
   const procs = processes(wins, userName);
   const now = cpu.at(-1) ?? 0;
   useEffect(() => {

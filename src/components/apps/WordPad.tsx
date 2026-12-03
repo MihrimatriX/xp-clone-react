@@ -50,6 +50,15 @@ const STATES = [
   "justifyRight",
   "insertUnorderedList",
 ] as const;
+// Bold / italic / underline toggled at a bare caret live only in the browser's "typing style", which
+// Chrome drops on Enter or any paragraph command, so the old formatting creeps back. Snapshot and reapply it.
+const INLINE = ["bold", "italic", "underline"] as const;
+type Inline = (typeof INLINE)[number];
+const inlineStyle = () => INLINE.map((c) => document.queryCommandState(c));
+const restoreInline = (before: boolean[]) =>
+  INLINE.forEach((c, i) => {
+    if (document.queryCommandState(c) !== before[i]) document.execCommand(c);
+  });
 type Active = Partial<Record<(typeof STATES)[number], boolean>>;
 
 const load = (id: string | undefined) => {
@@ -94,7 +103,9 @@ export default function WordPad({ win }: AppProps) {
   const html = () => page.current?.innerHTML ?? "";
   const exec = (command: string, value?: string) => {
     page.current?.focus();
+    const typing = inlineStyle();
     document.execCommand(command, false, value);
+    if (!INLINE.includes(command as Inline)) restoreInline(typing);
     setDirty(true);
   };
   const setContent = (id: string | undefined, content: string) => {
@@ -133,6 +144,12 @@ export default function WordPad({ win }: AppProps) {
 
   const keys = (e: KeyboardEvent) => {
     const k = e.key.toLowerCase();
+    if (k === "enter" && !e.ctrlKey && !e.altKey) {
+      const typing = inlineStyle();
+      // The new paragraph exists once the browser's default action has run; restore the style there.
+      requestAnimationFrame(() => restoreInline(typing));
+      return;
+    }
     const act = e.ctrlKey
       ? (
           {

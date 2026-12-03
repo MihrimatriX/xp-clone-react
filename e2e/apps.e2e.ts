@@ -12,6 +12,14 @@ test("Picture viewer opens a sample picture and walks the folder", async ({ page
   await expect(windowTitled(page, /Aurora\.svg/)).toBeVisible();
   await win.getByRole("button", { name: /Zoom In/ }).click();
   await expect(win.locator(".pv-zoom")).toHaveText(/%$/);
+
+  // SVG samples rotate too, as vectors: a 640x480 picture becomes 480x640.
+  const size = () => win.locator(".pv-stage img").evaluate((i: HTMLImageElement) => [i.naturalWidth, i.naturalHeight]);
+  expect(await size()).toEqual([640, 480]);
+  await win.getByRole("button", { name: /Rotate Clockwise/ }).click();
+  await expect.poll(size).toEqual([480, 640]);
+  await win.getByRole("button", { name: /Rotate Counterclockwise/ }).click();
+  await expect.poll(size).toEqual([640, 480]);
 });
 
 test("WordPad formats, saves and reopens a document", async ({ page }) => {
@@ -31,6 +39,27 @@ test("WordPad formats, saves and reopens a document", async ({ page }) => {
   const reopened = page.getByRole("textbox", { name: "Document" });
   await expect(reopened).toContainText("Bold words");
   await expect(reopened.locator("b, strong, [style*='bold']")).toHaveCount(1);
+});
+
+test("WordPad keeps formatting off across Enter and keeps focus after Cancel", async ({ page }) => {
+  await logOn(page);
+  await run(page, "wordpad");
+  const doc = page.getByRole("textbox", { name: "Document" });
+  await doc.click();
+  await page.keyboard.press("Control+i");
+  await page.keyboard.type("slanted");
+  await page.keyboard.press("Control+i");
+  await page.keyboard.press("Control+e");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("upright");
+  await expect(doc.locator("[style*='italic'], i, em")).toHaveText("slanted");
+
+  // Cancel on the save prompt goes back to the document, so shortcuts keep working.
+  await page.keyboard.press("Alt+F4");
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(doc).toBeFocused();
+  await page.keyboard.press("Control+s");
+  await expect(page.locator("#fd-name")).toBeVisible();
 });
 
 test("WordPad strips scripts from a hostile .rtf", async ({ page }) => {
@@ -55,6 +84,7 @@ test("Task Manager lists windows and ends a task", async ({ page }) => {
   await page.locator(".tasks").click({ button: "right", position: { x: 600, y: 10 } });
   await page.getByText("Task Manager", { exact: true }).click();
   const tm = windowTitled(page, "Windows Task Manager");
+  await expect(tm.getByRole("row", { name: /Windows Task Manager/ })).toBeVisible(); // XP lists itself
   const row = tm.getByRole("row", { name: /Calculator/ });
   await row.click();
   await tm.getByRole("button", { name: "End Task" }).click();

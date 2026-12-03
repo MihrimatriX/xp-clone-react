@@ -72,6 +72,7 @@ const list: AppDef[] = [
     icon: "wmplayer",
     component: MediaPlayer,
     defaultSize: { w: 620, h: 460 },
+    singleInstance: true,
     opens: ["tune", "mp3", "wav", "ogg"],
   },
   {
