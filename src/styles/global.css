@@ -734,6 +734,13 @@ textarea.rename {
 /* ---------- Explorer ---------- */
 .explorer {
   background: #fff;
+  container-type: inline-size;
+}
+/* On a phone the task pane would take half the window; the files matter more. */
+@container (max-width: 460px) {
+  .explorer .taskpane {
+    display: none;
+  }
 }
 .toolbar,
 .addressbar {

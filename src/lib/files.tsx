@@ -24,7 +24,7 @@ const TYPES: Record<string, string> = {
   gif: "GIF Image",
   svg: "SVG Image",
   rtf: "Rich Text Document",
-  mid: "MIDI Sequence",
+  tune: "Tune File",
   mp3: "MP3 Audio",
   wav: "Wave Sound",
   ogg: "OGG Audio",
