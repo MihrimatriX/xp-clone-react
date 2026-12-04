@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { create } from "zustand";
 import { play, type Sound } from "../../lib/sound";
-import { Icon } from "../../lib/ui";
+import { Icon, returnFocus } from "../../lib/ui";
 
 type Kind = "info" | "warning" | "error" | "question";
 interface Box {
@@ -17,7 +17,8 @@ interface Box {
 const SOUNDS: Record<Kind, Sound> = { info: "ding", question: "ding", warning: "exclamation", error: "error" };
 const useBoxes = create<{ boxes: Box[] }>(() => ({ boxes: [] }));
 let nextId = 0;
-const push = (box: Omit<Box, "id">) => useBoxes.setState((s) => ({ boxes: [...s.boxes, { ...box, id: nextId++ }] }));
+const push = (box: Omit<Box, "id">) =>
+  useBoxes.setState((s) => ({ boxes: [...s.boxes, { ...box, resolve: returnFocus(box.resolve), id: nextId++ }] }));
 
 /** XP-style modal message box; resolves with the label of the button pressed. */
 export function msgBox(

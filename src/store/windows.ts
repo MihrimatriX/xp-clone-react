@@ -8,6 +8,8 @@ export interface WinProps {
   fileId?: string;
   folderId?: string;
   url?: string;
+  /** Bumped when a single-instance app is asked to open a file again, so it reacts even to the same file. */
+  openedAt?: number;
 }
 export interface Win {
   id: string;
@@ -81,6 +83,8 @@ export const useWindows = create<WinStore>()(
           const { wins } = get();
           const single = app.singleInstance && wins.find((w) => w.appId === appId);
           if (single) {
+            // A file opened while the app runs goes to the existing window, like XP's Media Player.
+            if (Object.keys(props).length) patch(single.id, { props: { ...props, openedAt: Date.now() } });
             get().focus(single.id);
             return single.id;
           }

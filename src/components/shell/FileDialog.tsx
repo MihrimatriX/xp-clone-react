@@ -3,7 +3,7 @@ import { create } from "zustand";
 import { DESKTOP, DOCS, ROOT, childrenOf, extOf, findChild, pathOf, resolvePath, useFs } from "../../store/fs";
 import { MY_COMPUTER, attempt, iconFor, sortNodes } from "../../lib/files";
 import { confirmBox, msgBox } from "./MessageBox";
-import { Icon, cls } from "../../lib/ui";
+import { Icon, cls, returnFocus } from "../../lib/ui";
 
 export type Filter = { label: string; exts: string[] }; // empty exts = all files
 interface Request {
@@ -17,7 +17,7 @@ interface Request {
 const useRequest = create<{ req: Request | null }>(() => ({ req: null }));
 /** XP Open / Save As dialog. Resolves with the chosen file's id (Save As creates or reuses it), or null. */
 export const fileDialog = (o: Omit<Request, "resolve">) =>
-  new Promise<string | null>((resolve) => useRequest.setState({ req: { ...o, resolve } }));
+  new Promise<string | null>((resolve) => useRequest.setState({ req: { ...o, resolve: returnFocus(resolve) } }));
 
 const PLACES: [string, string, string][] = [
   ["Desktop", "folder", DESKTOP],

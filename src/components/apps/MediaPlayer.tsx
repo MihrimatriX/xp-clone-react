@@ -227,7 +227,7 @@ export default function MediaPlayer({ win }: AppProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- cleanup only on unmount
     [],
   );
-  // Play the file the window was opened with.
+  // Play the file the window was opened with, and any file opened later while it runs.
   const playInitial = useEffectEvent(() => {
     const id = win.props.fileId;
     // After the first paint: starting sets state, and the window should show before audio spins up.
@@ -235,7 +235,7 @@ export default function MediaPlayer({ win }: AppProps) {
   });
   useEffect(() => {
     playInitial();
-  }, []);
+  }, [win.props.fileId, win.props.openedAt]);
 
   // Position clock and visualization, only while something plays.
   useEffect(() => {

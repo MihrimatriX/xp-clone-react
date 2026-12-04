@@ -6,6 +6,7 @@ import { msgBox } from "../shell/MessageBox";
 import { useTitle } from "../shell/Window";
 import { deleteNodes, setWallpaper } from "../../lib/files";
 import { isImage, type AppProps } from "../../lib/registry";
+import { rotateSvg, svgFromDataUrl, svgToDataUrl } from "../../lib/svg";
 import { Icon, cls } from "../../lib/ui";
 import { PICS, childrenOf, extOf, useFs } from "../../store/fs";
 import { useWindows } from "../../store/windows";
@@ -18,6 +19,8 @@ const collator = new Intl.Collator(undefined, { numeric: true });
 
 /** Turns a picture a quarter turn and returns it in the format its name says. */
 async function rotate(src: string, ext: string, clockwise: boolean) {
+  // SVGs turn as vectors, so they stay sharp and stay SVG.
+  if (ext === "svg") return svgToDataUrl(rotateSvg(svgFromDataUrl(src), clockwise));
   const img = new Image();
   img.src = src;
   await img.decode();
@@ -89,8 +92,7 @@ export default function PictureViewer({ win }: AppProps) {
     const next = dir > 0 ? ZOOMS.find((z) => z > now + 1e-3) : ZOOMS.findLast((z) => z < now - 1e-3);
     if (next) setZoom(next);
   };
-  // Vector pictures would come back as PNG pixels, so they are view-only, as XP treats formats it can't write.
-  const canRotate = !!file && extOf(file.name) !== "svg";
+  const canRotate = !!file;
   const turn = async (clockwise: boolean) => {
     if (!file || !canRotate) return;
     try {

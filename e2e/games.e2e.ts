@@ -56,3 +56,17 @@ test("Media Player plays a tune from My Music", async ({ page }) => {
   await win.getByRole("button", { name: "Pause" }).click();
   await expect(win.getByRole("button", { name: "Play" })).toBeVisible();
 });
+
+test("Media Player is one window: a second tune plays in the open player", async ({ page }) => {
+  await logOn(page);
+  const music = "C:\\Documents and Settings\\User\\My Documents\\My Music";
+  await run(page, `${music}\\Morning Hike.tune`);
+  await expect(windowTitled(page, /Morning Hike - Windows Media Player/)).toBeVisible();
+  await run(page, `${music}\\Pixel Rain.tune`);
+  await expect(windowTitled(page, /Pixel Rain - Windows Media Player/)).toBeVisible();
+  await expect(windowTitled(page, /Windows Media Player/)).toHaveCount(1);
+  // Opening the same tune again restarts it in that same window.
+  await run(page, `${music}\\Pixel Rain.tune`);
+  await expect(windowTitled(page, /Windows Media Player/)).toHaveCount(1);
+  await expect(windowTitled(page, /Windows Media Player/).getByRole("button", { name: "Pause" })).toBeVisible();
+});
