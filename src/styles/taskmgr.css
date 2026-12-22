@@ -20,26 +20,10 @@
   gap: 8px;
   padding: 10px;
 }
-.tm-list {
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
-  background: #fff;
-}
-.tm-list table {
-  width: 100%;
-}
-.tm-list td {
-  white-space: nowrap;
-}
-.tm-list td .ico {
-  margin-right: 4px;
-  vertical-align: -3px;
-}
-.tm-list .tm-status {
+.list-view .tm-status {
   width: 90px;
 }
-.tm-list .num {
+.list-view .num {
   text-align: right;
 }
 .tm-buttons {
@@ -50,28 +34,47 @@
 .tm-perf {
   flex: 1;
   min-height: 0;
-  overflow: auto;
+  overflow: hidden auto;
   display: grid;
-  grid-template-columns: 96px 1fr;
-  gap: 6px 8px;
-  align-content: start;
+  grid-template: minmax(66px, 1fr) minmax(66px, 1fr) auto / 84px 1fr;
+  gap: 3px 8px;
 }
 .tm-perf fieldset {
   margin: 0;
-  padding: 4px 6px 6px;
+  padding: 1px 6px 5px;
   min-width: 0;
 }
-.tm-perf fieldset.wide {
+/* The graphs grow with the window; the figures below keep their size. */
+.tm-perf > fieldset {
+  position: relative;
+}
+.tm-perf > fieldset > :is(.tm-graph, .tm-meter) {
+  position: absolute;
+  inset: 15px 6px 6px;
+  width: calc(100% - 12px);
+  height: calc(100% - 21px);
+}
+.tm-figures {
   grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px 8px;
+}
+.tm-figures dl > div {
+  display: contents;
+}
+.tm-net {
+  margin: 0;
+}
+.taskmgr .tm-net .tm-graph {
+  height: 170px;
 }
 .tm-graph {
   display: block;
   width: 100%;
-  height: 96px;
-  image-rendering: pixelated;
+  height: 74px;
 }
 .tm-meter {
-  height: 96px;
   box-sizing: border-box;
   padding: 4px 0 2px;
   display: flex;
@@ -102,12 +105,19 @@
   margin: 0;
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 2px 12px;
+  gap: 0 12px;
 }
 .tm-perf dd {
   margin: 0;
   text-align: right;
 }
+.tm-net + .list-view td,
+.tm-net + .list-view th {
+  padding-inline: 5px;
+}
 .taskmgr .status-bar-field {
+  white-space: nowrap;
+}
+.taskmgr .status-bar-field:last-child {
   flex: 1;
 }

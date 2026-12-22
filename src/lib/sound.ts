@@ -1,8 +1,12 @@
+import type { SOUNDS } from "../drop-ins";
 import { useSettings } from "../store/settings";
 
+export type Sound = (typeof SOUNDS)[number];
+
 // Original tones, not Microsoft's recordings. Each note is [frequency Hz, start s, length s].
-const tone = (wave: OscillatorType, gain: number, notes: [number, number, number][]) => ({ wave, gain, notes });
-const TONES = {
+type Tone = { wave: OscillatorType; gain: number; notes: [number, number, number][] };
+const tone = (wave: Tone["wave"], gain: number, notes: Tone["notes"]): Tone => ({ wave, gain, notes });
+const TONES: Record<Sound, Tone> = {
   startup: tone("sine", 0.22, [
     [311, 0, 2.2],
     [466, 0.14, 2],
@@ -54,9 +58,23 @@ const TONES = {
     [120, 0.2, 0.12],
   ]),
   navigate: tone("square", 0.04, [[2200, 0, 0.025]]),
+  // Messenger: somebody signs in, a message arrives, a nudge
+  online: tone("sine", 0.24, [
+    [784, 0, 0.3],
+    [1175, 0.1, 0.32],
+    [988, 0.2, 0.6],
+  ]),
+  message: tone("sine", 0.26, [
+    [1047, 0, 0.18],
+    [1397, 0.09, 0.4],
+  ]),
+  nudge: tone(
+    "sawtooth",
+    0.09,
+    Array.from({ length: 9 }, (_, i): [number, number, number] => [i % 2 ? 98 : 147, i * 0.065, 0.075]),
+  ),
+  beep: tone("square", 0.07, [[1000, 0, 0.16]]), // the PC speaker, when the computer is switched on
 };
-export type Sound = keyof typeof TONES;
-
 let ctx: AudioContext | undefined;
 const files = new Map<Sound, Promise<AudioBuffer | null>>();
 
@@ -67,7 +85,15 @@ export function unlockAudio() {
   return ctx;
 }
 
-// A file dropped at public/sounds/<name>.(wav|mp3|ogg) wins; the server answers 204 when there is none.
+/** The tray's volume slider, applied to every system sound. */
+const master = (ac: AudioContext) => {
+  const g = new GainNode(ac, { gain: useSettings.getState().volume });
+  g.connect(ac.destination);
+  return g;
+};
+
+// A file dropped at public/sounds/<name>.(wav|mp3|ogg) wins. When there is none the server answers 204 and the static
+// copy holds an empty file, which can't be decoded; both end in the tone.
 const load = (name: Sound, ac: AudioContext) =>
   fetch(`sounds/${name}`)
     .then((r) => (r.status === 200 ? r.arrayBuffer().then((b) => ac.decodeAudioData(b)) : null))
@@ -75,12 +101,14 @@ const load = (name: Sound, ac: AudioContext) =>
 
 export function play(name: Sound) {
   if (!useSettings.getState().sound || typeof AudioContext === "undefined") return;
+  // Before the first click a browser keeps sounds waiting, and then plays them all at once.
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
   const ac = unlockAudio();
   if (!files.has(name)) files.set(name, load(name, ac));
   void files.get(name)!.then((buffer) => {
     if (buffer) {
       const src = new AudioBufferSourceNode(ac, { buffer });
-      src.connect(ac.destination);
+      src.connect(master(ac));
       src.start();
       return;
     }
@@ -93,7 +121,7 @@ export function play(name: Sound) {
       env.gain.setValueAtTime(0, t0 + at);
       env.gain.linearRampToValueAtTime(gain, t0 + at + 0.015);
       env.gain.exponentialRampToValueAtTime(0.0001, t0 + at + len);
-      osc.connect(env).connect(ac.destination);
+      osc.connect(env).connect(master(ac));
       osc.start(t0 + at);
       osc.stop(t0 + at + len + 0.05);
     }

@@ -146,11 +146,12 @@ export function toFoundation(g: Game, from: Pile, index: number): Game | null {
 
 export const isWon = (g: Game) => g.foundations.every((f) => f.length === 13);
 
-/** Once everything is face up and the stock is used, the rest plays itself, as Windows offers. */
-export const canAutoFinish = (g: Game) =>
-  !isWon(g) && !g.stock.length && !g.waste.length && g.tableau.every((t) => t.every((c) => c.up));
+/** Vegas rules: the deck costs $52, every card on a foundation pays $5 back. */
+export const vegasScore = (g: Game) => g.foundations.reduce((sum, f) => sum + 5 * f.length, -52);
+/** Whether the waste may go back to the stock. Vegas allows one pass drawing one card, three drawing three. */
+export const canRecycle = (g: Game, vegas: boolean) => !vegas || g.passes + 1 < g.draw;
 
-/** One automatic step toward the foundations (lowest card first), or null when stuck. */
+/** A right-click sends every card that fits to the foundations: one step of that, lowest card first, or null. */
 export function autoStep(g: Game): Game | null {
   const piles: Pile[] = [{ kind: "waste" }, ...g.tableau.map((_, i) => ({ kind: "tableau", i }) as Pile)];
   const options = piles

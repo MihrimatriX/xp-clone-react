@@ -13,9 +13,23 @@ export const ROOT = "c",
   BIN = "bin",
   DESKTOP = "desktop",
   DOCS = "docs",
-  PICS = "pics";
+  PICS = "pics",
+  SHARED = "shared";
 // XP refuses to delete/rename/move these with "Access is denied".
-export const SYSTEM = new Set([ROOT, BIN, "dset", "user", DESKTOP, DOCS]);
+export const SYSTEM = new Set([
+  ROOT,
+  BIN,
+  "dset",
+  "user",
+  DESKTOP,
+  DOCS,
+  "allusers",
+  SHARED,
+  "prog",
+  "win",
+  "sys32",
+  "fonts",
+]);
 
 // id, name, parentId, content — a row without content is a folder.
 const SEED: [string, string, string | null, string?][] = [
@@ -31,16 +45,10 @@ const SEED: [string, string, string | null, string?][] = [
   ["ie", "Internet Explorer", "prog"],
   ["win", "WINDOWS", ROOT],
   [
-    "readme",
-    "Read Me.txt",
-    DESKTOP,
-    "Welcome to the XP desktop clone!\n\n- Double-click an icon to open it.\n- Right-click the desktop for more options.\n- Everything you create is saved in this browser.",
-  ],
-  [
     "notes",
     "notes.txt",
     DOCS,
-    "Things to try:\n* Minesweeper on Expert\n* Paint a picture and save it to My Pictures\n* Type 'help' in Command Prompt",
+    "To do\n\n- Back up My Documents to CD\n- Defragment drive C\n- Print the holiday pictures",
   ],
   ["pic-sunset", "Sunset.svg", PICS, picture(sunset)],
   ["pic-mountains", "Mountains.svg", PICS, picture(mountains)],
@@ -62,9 +70,63 @@ const SEED: [string, string, string | null, string?][] = [
     "bootini",
     "boot.ini",
     ROOT,
-    '[boot loader]\ntimeout=30\ndefault=multi(0)disk(0)rdisk(0)partition(1)\\WINDOWS\n[operating systems]\nmulti(0)disk(0)rdisk(0)partition(1)\\WINDOWS="XP Desktop" /fastdetect',
+    '[boot loader]\ntimeout=30\ndefault=multi(0)disk(0)rdisk(0)partition(1)\\WINDOWS\n[operating systems]\nmulti(0)disk(0)rdisk(0)partition(1)\\WINDOWS="Microsoft Windows XP Professional" /noexecute=optin /fastdetect',
   ],
+  // Added in version 3 of the disk; ADDED_V3 below picks them up for older ones.
+  ["allusers", "All Users", "dset"],
+  [SHARED, "Shared Documents", "allusers"],
+  ["sharedmusic", "Shared Music", SHARED],
+  ["sharedpics", "Shared Pictures", SHARED],
+  ["common", "Common Files", "prog"],
+  ["iexe", "iexplore.exe", "ie", "MZ"],
+  ["wmp", "Windows Media Player", "prog"],
+  ["wmpexe", "wmplayer.exe", "wmp", "MZ"],
+  ["winnt", "Windows NT", "prog"],
+  ["ntacc", "Accessories", "winnt"],
+  ["wpexe", "wordpad.exe", "ntacc", "MZ"],
+  ["cursors", "Cursors", "win"],
+  ["fonts", "Fonts", "win"],
+  ["help", "Help", "win"],
+  ["media", "Media", "win"],
+  ["sys32", "system32", "win"],
+  ["drivers", "drivers", "sys32"],
+  ["etc", "etc", "drivers"],
+  [
+    "hosts",
+    "hosts",
+    "etc",
+    "# Copyright (c) 1993-1999 Microsoft Corp.\n#\n# This is a sample HOSTS file used by Microsoft TCP/IP for Windows.\n\n127.0.0.1       localhost\n",
+  ],
+  ...["calc", "cmd", "mspaint", "sol", "taskmgr", "winmine"].map((app): [string, string, string, string] => [
+    `exe-${app}`,
+    `${app}.exe`,
+    "sys32",
+    "MZ",
+  ]),
+  ["web", "Web", "win"],
+  ["exe-explorer", "explorer.exe", "win", "MZ"],
+  ["exe-notepad", "notepad.exe", "win", "MZ"],
+  ["sysini", "system.ini", "win", "; for 16-bit app support\n[drivers]\nwave=mmdrv.dll\ntimer=timer.drv\n\n[mci]"],
   ["winini", "win.ini", "win", "; for 16-bit app support\n[fonts]\n[extensions]\n[mci extensions]\n[files]"],
+  // Added in version 4 of the disk. A shortcut's content is the id of what it points at.
+  ["msn", "MSN Messenger", "prog"],
+  ["exe-msnmsgr", "msnmsgr.exe", "msn", "MZ"],
+  ["oe", "Outlook Express", "prog"],
+  ["exe-msimn", "msimn.exe", "oe", "MZ"],
+  ...(
+    [
+      ["Outlook Express", "exe-msimn"],
+      ["MSN Messenger 7.5", "exe-msnmsgr"],
+      ["Windows Media Player", "wmpexe"],
+      ["Paint", "exe-mspaint"],
+      ["WordPad", "wpexe"],
+      ["Notepad", "exe-notepad"],
+      ["Calculator", "exe-calc"],
+      ["Minesweeper", "exe-winmine"],
+      ["Solitaire", "exe-sol"],
+      ["Command Prompt", "exe-cmd"],
+    ] as const
+  ).map(([name, target]): [string, string, string, string] => [`lnk-${target}`, `${name}.lnk`, DESKTOP, target]),
 ];
 export const seed = (): Nodes =>
   Object.fromEntries(
@@ -80,10 +142,19 @@ export const seed = (): Nodes =>
       },
     ]),
   );
+const FIRST_V3 = SEED.findIndex(([id]) => id === "allusers"),
+  LAST_V3 = SEED.findIndex(([id]) => id === "sysini");
+/** What a version 2 disk is missing. Anything else it lacks, its owner deleted. */
+export const ADDED_V3 = new Set(SEED.slice(FIRST_V3, LAST_V3 + 1).map(([id]) => id));
+export const ADDED_V4 = new Set(SEED.slice(SEED.findIndex(([id]) => id === "msn")).map(([id]) => id));
 // Special folders get their own icons in Explorer and on the desktop.
 export const FOLDER_ICONS: Record<string, string> = {
   [ROOT]: "drive",
   [DOCS]: "documents",
   [PICS]: "folder-pics",
   music: "folder-music",
+  [SHARED]: "folder-shared",
+  sharedmusic: "folder-music",
+  sharedpics: "folder-pics",
+  fonts: "folder-fonts",
 };

@@ -1,0 +1,213 @@
+.mail {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #ece9d8;
+}
+.mail .toolbar {
+  overflow: hidden;
+}
+/* The label under the picture, as in every program of Internet Explorer's family with text labels on. */
+.mail .mail-tb {
+  flex: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-width: 48px;
+  padding: 3px 4px 2px;
+  box-sizing: border-box;
+}
+.mail .tb-sep {
+  height: 40px;
+}
+.mail-folder {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 3px 3px 0;
+  padding: 3px 6px;
+  color: #fff;
+  background: #808080;
+  font:
+    bold 15px Tahoma,
+    sans-serif;
+}
+.mail-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+}
+.mail-side {
+  flex: none;
+  width: 178px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.mail-side section {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 1px solid #7f9db9;
+}
+.mail-side header {
+  flex: none;
+  padding: 3px 6px;
+  background: #ece9d8;
+  border-bottom: 1px solid #aca899;
+}
+.mail-side header button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.mail-side header button::after {
+  content: "";
+  margin-top: 3px;
+  border: 3px solid transparent;
+  border-top-color: #000;
+}
+.mail-side .tree {
+  flex: 1;
+}
+.mail-side .mail-contacts {
+  flex: 0.6;
+}
+.mail-contacts p,
+.mail-right > * > p {
+  margin: 0;
+  padding: 10px;
+  text-align: center;
+  color: #716f64;
+}
+.mail-contacts ul {
+  flex: 1;
+  margin: 0;
+  padding: 3px;
+  overflow: auto;
+  list-style: none;
+}
+.mail-contacts li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 2px;
+}
+.mail-right {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.mail-right .list-view :is(th, td) {
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mail-right .list-view td:nth-child(2) {
+  width: 100%;
+}
+.mail-right tr.unread td {
+  font-weight: bold;
+}
+.mail-right .list-view:not(:focus) tr.highlighted td {
+  color: #000;
+  background: #ece9d8;
+}
+.mail-preview {
+  flex: 1.4;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 1px solid #7f9db9;
+}
+.mail-preview header {
+  flex: none;
+  padding: 4px 8px;
+  background: #ece9d8;
+  border-bottom: 1px solid #aca899;
+}
+.mail-preview header p {
+  margin: 1px 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mail-body {
+  flex: 1;
+  min-height: 0;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 8px 10px;
+  overflow: auto;
+  resize: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+  outline: none;
+  background: #fff;
+  border: 0;
+  font:
+    13px/1.35 Arial,
+    sans-serif;
+}
+.mail > .mail-body {
+  margin: 0 3px 3px;
+  border: 1px solid #7f9db9;
+}
+.mail-head,
+.mail-fields {
+  flex: none;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 3px 8px;
+  margin: 0;
+  padding: 6px 8px;
+}
+.mail-head dt {
+  font-weight: bold;
+}
+.mail-head dd {
+  margin: 0;
+  user-select: text;
+}
+.mail-fields label {
+  padding-left: 27px;
+}
+.mail .status-bar-field {
+  white-space: nowrap;
+}
+.mail .status-bar-field:last-child {
+  flex: 1;
+}
+.address-book .list-view {
+  height: 170px;
+}
+.address-buttons {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+@media (max-width: 600px) {
+  .mail-tb span {
+    display: none;
+  }
+  .mail .mail-tb {
+    min-width: 0;
+  }
+  .mail .tb-sep {
+    height: 24px;
+  }
+  .mail-side {
+    display: none;
+  }
+}

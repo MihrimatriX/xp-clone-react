@@ -1,11 +1,14 @@
-import { useEffect, useEffectEvent, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useShallow } from "zustand/react/shallow";
 import type { MenuItem } from "../shell/ContextMenu";
 import { MenuBar } from "../shell/MenuBar";
-import { msgBox } from "../shell/MessageBox";
+import { aboutBox } from "../shell/AboutBox";
+import { formBox, msgBox } from "../shell/MessageBox";
 import { useTitle } from "../shell/Window";
 import { clock, getAnalyser, load, setVolume, type Playback, type Track } from "../../lib/player";
 import type { AppProps } from "../../lib/registry";
+import { insertDisk } from "../../lib/places";
+import { parseTune } from "../../lib/tune";
 import { cls } from "../../lib/ui";
 import { childrenOf, extOf, useFs } from "../../store/fs";
 import { useSettings } from "../../store/settings";
@@ -14,7 +17,13 @@ import "../../styles/media-player.css";
 
 const MUSIC = "music";
 const PLAYS = new Set(["tune", "mp3", "wav", "ogg"]);
-const VIZ = ["Bars", "Scope", "Ambience"] as const;
+// Visualizations as Media Player groups them; the keys are what settings store.
+const VIZ: Record<string, [group: string, name: string]> = {
+  Bars: ["Bars and Waves", "Bars"],
+  Scope: ["Bars and Waves", "Scope"],
+  Ambience: ["Ambience", "Swirl"],
+  None: ["", "No Visualization"],
+};
 const collator = new Intl.Collator(undefined, { numeric: true });
 type Item = Track & { id: string };
 /** A random index in 0..n-1 other than `not`, for Shuffle. */
@@ -28,6 +37,7 @@ function paint(g: CanvasRenderingContext2D, viz: string, a: AnalyserNode, t: num
   const { width: w, height: h } = g.canvas;
   g.fillStyle = "rgb(0 0 0 / 0.35)";
   g.fillRect(0, 0, w, h);
+  if (viz === "None") return;
   if (viz === "Scope") {
     const data = new Uint8Array(a.fftSize);
     a.getByteTimeDomainData(data);
@@ -142,15 +152,31 @@ export default function MediaPlayer({ win }: AppProps) {
   const [duration, setDuration] = useState(0);
   const [muted, setMuted] = useState(false);
   const [showList, setShowList] = useState(true);
+  const [view, setView] = useState<"now" | "library">("now");
   const playback = useRef<Playback | null>(null);
   const loaded = useRef<string | undefined>(undefined);
   const canvas = useRef<HTMLCanvasElement>(null);
   const picker = useRef<HTMLInputElement>(null);
+  const [lengths, setLengths] = useState<Record<string, number>>({}); // of files, known once they have been opened
+  const tuneLengths = useMemo(() => {
+    const out: Record<string, number> = {};
+    for (const n of library) {
+      if (extOf(n.name) !== "tune") continue;
+      try {
+        out[n.id] = parseTune(n.content).duration;
+      } catch {
+        // A broken score says so when it is played.
+      }
+    }
+    return out;
+  }, [library]);
+  const lengthOf = (id: string) => tuneLengths[id] ?? lengths[id];
   const track = items.find((i) => i.id === current);
   const title = track?.name.replace(/\.\w+$/, "");
   useTitle(win.id, title ? `${title} - Windows Media Player` : "Windows Media Player");
 
-  useEffect(() => setVolume(muted ? 0 : settings.volume), [muted, settings.volume]);
+  const master = useSettings((s) => (s.sound ? s.volume : 0));
+  useEffect(() => setVolume(muted ? 0 : settings.volume * master), [muted, settings.volume, master]);
 
   const stepRef = useRef<(d: number, auto?: boolean) => void>(() => {});
   const start = async (id: string, from = 0) => {
@@ -167,6 +193,7 @@ export default function MediaPlayer({ win }: AppProps) {
         playback.current = p;
         p.onEnd = () => stepRef.current(1, true);
         setDuration(p.duration);
+        setLengths((l) => ({ ...l, [id]: p.duration }));
       }
       await playback.current.play(from);
       setPlaying(true);
@@ -271,7 +298,7 @@ export default function MediaPlayer({ win }: AppProps) {
   // Hardware media keys and the browser's media controls.
   useEffect(() => {
     if (!("mediaSession" in navigator) || !title) return;
-    navigator.mediaSession.metadata = new MediaMetadata({ title, artist: "XP Desktop", album: "My Music" });
+    navigator.mediaSession.metadata = new MediaMetadata({ title, album: "My Music" });
     navigator.mediaSession.setActionHandler("play", () => playPause());
     navigator.mediaSession.setActionHandler("pause", () => playPause());
     navigator.mediaSession.setActionHandler("nexttrack", () => step(1));
@@ -290,10 +317,37 @@ export default function MediaPlayer({ win }: AppProps) {
     // The new items aren't in `items` until the next render, so start from the list we just built.
     setTimeout(() => void start(added[0]!.id), 0);
   };
+  const openUrl = async () => {
+    const url = (
+      await formBox(
+        "Enter the URL or path to a media file on the Internet, your computer, or your network that you want to play.",
+        "Open URL",
+        [["Open:", ""]],
+      )
+    )?.[0]?.trim();
+    if (!url) return;
+    const id = crypto.randomUUID();
+    setExtra((x) => [...x, { id, name: decodeURIComponent(url.split("/").at(-1) || url), kind: "media", url }]);
+    setTimeout(() => void start(id), 0);
+  };
+  const pickViz = (step: number) => {
+    const keys = Object.keys(VIZ);
+    update({ viz: keys[(keys.indexOf(settings.viz) + step + keys.length) % keys.length]! });
+  };
+  const fullScreen = () => void canvas.current?.requestFullscreen().catch(() => {});
   const vol = (d: number) => update({ volume: Math.max(0, Math.min(1, settings.volume + d)) });
+  const vizItems = (group: string) =>
+    Object.entries(VIZ)
+      .filter(([, [g]]) => g === group)
+      .map(([key, [, name]]): MenuItem => ({
+        label: name,
+        checked: settings.viz === key ? "radio" : false,
+        onClick: () => update({ viz: key }),
+      }));
   const menus: Record<string, MenuItem[]> = {
     File: [
       { label: "Open...", hint: "Ctrl+O", onClick: () => picker.current?.click() },
+      { label: "Open URL...", hint: "Ctrl+U", onClick: openUrl },
       "-",
       { label: "Exit", onClick: () => useWindows.getState().close(win.id) },
     ],
@@ -327,23 +381,32 @@ export default function MediaPlayer({ win }: AppProps) {
       },
     ],
     View: [
-      ...VIZ.map((v): MenuItem => ({
-        label: v,
-        checked: settings.viz === v ? "radio" : false,
-        onClick: () => update({ viz: v }),
-      })),
+      {
+        label: "Go To",
+        items: [
+          { label: "Now Playing", checked: view === "now" ? "radio" : false, onClick: () => setView("now") },
+          { label: "Media Library", checked: view === "library" ? "radio" : false, onClick: () => setView("library") },
+        ],
+      },
       "-",
-      { label: "Playlist", checked: showList, onClick: () => setShowList(!showList) },
+      {
+        label: "Visualizations",
+        items: [
+          ...["Ambience", "Bars and Waves"].map((group) => ({ label: group, items: vizItems(group) })),
+          ...vizItems(""),
+        ],
+      },
+      {
+        label: "Now Playing Tools",
+        items: [{ label: "Show Playlist", checked: showList, onClick: () => setShowList(!showList) }],
+      },
+      "-",
+      { label: "Full Screen", hint: "Alt+Enter", onClick: fullScreen },
     ],
     Help: [
-      {
-        label: "About Windows Media Player",
-        onClick: () =>
-          msgBox(
-            "Windows Media Player\nPart of the XP Desktop clone.\n\nThe songs in My Music are original tunes synthesized live in your browser.",
-            { title: "About Windows Media Player" },
-          ),
-      },
+      { label: "Help Topics", hint: "F1", onClick: () => useWindows.getState().open("helpctr", { page: "media" }) },
+      "-",
+      { label: "About Windows Media Player", onClick: () => aboutBox("Windows Media Player", "wmplayer") },
     ],
   };
   const keys = (e: KeyboardEvent) => {
@@ -355,54 +418,109 @@ export default function MediaPlayer({ win }: AppProps) {
           b: () => step(-1),
           f: () => step(1),
           o: () => picker.current?.click(),
+          u: openUrl,
           h: () => update({ shuffle: !settings.shuffle }),
           t: () => update({ repeat: !settings.repeat }),
         }
       : { f8: () => setMuted(!muted), f9: () => vol(-0.1), f10: () => vol(0.1), " ": playPause };
-    const fn = map[k];
+    const fn = e.altKey && k === "enter" ? fullScreen : map[k];
     if (fn && !(e.target instanceof HTMLInputElement && k === " ")) {
       e.preventDefault();
       fn();
     }
   };
 
+  const [vizGroup, vizName] = VIZ[settings.viz] ?? VIZ.Bars!;
+  const total = items.reduce((sum, i) => sum + (lengthOf(i.id) ?? 0), 0);
+  const task = (label: string, onClick: () => void, on = false) => (
+    <button className={cls("flat", on && "on")} onClick={onClick}>
+      {label}
+    </button>
+  );
   return (
     <div className="wmp" tabIndex={0} onKeyDown={keys}>
       <MenuBar menus={menus} />
-      <div className="wmp-head">
-        <b>Now Playing</b>
-        <span>{title ?? "No media"}</span>
-        <span className="wmp-viz-name">{settings.viz}</span>
-      </div>
-      <div className="wmp-main">
-        <canvas
-          ref={canvas}
-          className="wmp-canvas"
-          onDoubleClick={() =>
-            update({ viz: VIZ[(VIZ.indexOf(settings.viz as (typeof VIZ)[number]) + 1) % VIZ.length]! })
-          }
-        />
-        {showList && (
-          <ul className="wmp-list" role="listbox" aria-label="Playlist">
-            {items.map((it) => (
-              <li
-                key={it.id}
-                role="option"
-                aria-selected={it.id === current}
-                className={cls(it.id === current && "current")}
-                onClick={() => setCurrent(it.id)}
-                onDoubleClick={() => void start(it.id)}
-              >
-                <span>{it.name.replace(/\.\w+$/, "")}</span>
-                {it.id === current && playing && <i className="wmp-eq" />}
-              </li>
-            ))}
-            {!items.length && <li className="empty">My Music is empty. Use File &gt; Open to play a file.</li>}
-          </ul>
+      <div className="wmp-body">
+        <nav aria-label="Features">
+          {task("Now Playing", () => setView("now"), view === "now")}
+          {task("Media Guide", () =>
+            useWindows.getState().open("iexplore", { url: "https://en.wikipedia.org/wiki/Windows_Media_Player" }),
+          )}
+          {task("Copy from CD", () => insertDisk("D"))}
+          {task("Media Library", () => setView("library"), view === "library")}
+          {task("Copy to CD or Device", () => insertDisk("D"))}
+        </nav>
+        <div className="wmp-pane" hidden={view !== "now"}>
+          <header>{title ?? "Windows Media Player"}</header>
+          <div className="wmp-main">
+            <div className="wmp-stage">
+              <canvas ref={canvas} className="wmp-canvas" onDoubleClick={fullScreen} />
+              <div className="wmp-viz">
+                <button className="flat" title="Previous visualization" onClick={() => pickViz(-1)}>
+                  ◄
+                </button>
+                <button className="flat" title="Next visualization" onClick={() => pickViz(1)}>
+                  ►
+                </button>
+                <span>{vizGroup ? `${vizGroup}: ${vizName}` : vizName}</span>
+              </div>
+            </div>
+            {showList && (
+              <div className="wmp-side">
+                <ul className="wmp-list" role="listbox" aria-label="Playlist">
+                  {items.map((it) => (
+                    <li
+                      key={it.id}
+                      role="option"
+                      aria-selected={it.id === current}
+                      className={cls(it.id === current && "current")}
+                      onClick={() => setCurrent(it.id)}
+                      onDoubleClick={() => void start(it.id)}
+                    >
+                      <span>{it.name.replace(/\.\w+$/, "")}</span>
+                      {lengthOf(it.id) !== undefined && clock(lengthOf(it.id)!)}
+                    </li>
+                  ))}
+                </ul>
+                <footer>Total Time: {clock(total)}</footer>
+              </div>
+            )}
+          </div>
+        </div>
+        {view === "library" && (
+          <div className="wmp-pane">
+            <header>Media Library</header>
+            <div className="wmp-library">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Title</th>
+                    <th>Album</th>
+                    <th>Length</th>
+                    <th>File Name</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {items.map((it) => (
+                    <tr
+                      key={it.id}
+                      className={cls(it.id === current && "current")}
+                      onClick={() => setCurrent(it.id)}
+                      onDoubleClick={() => void start(it.id)}
+                    >
+                      <td>{it.name.replace(/\.\w+$/, "")}</td>
+                      <td>{library.some((n) => n.id === it.id) ? "My Music" : ""}</td>
+                      <td>{lengthOf(it.id) !== undefined && clock(lengthOf(it.id)!)}</td>
+                      <td>{it.name}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
         )}
       </div>
       <div className="wmp-seek">
-        <span>{clock(pos)}</span>
         <input
           type="range"
           aria-label="Seek"
@@ -413,7 +531,6 @@ export default function MediaPlayer({ win }: AppProps) {
           disabled={!duration}
           onChange={(e) => seek(+e.target.value)}
         />
-        <span>{clock(duration)}</span>
       </div>
       <div className="wmp-controls">
         <Btn label={playing ? "Pause" : "Play"} big onClick={playPause}>
@@ -461,6 +578,10 @@ export default function MediaPlayer({ win }: AppProps) {
           value={settings.volume}
           onChange={(e) => update({ volume: +e.target.value })}
         />
+        <div className="wmp-status">
+          <span>{playing ? "Playing" : pos > 0 ? "Paused" : title ? "Ready" : ""}</span>
+          <span className="wmp-time">{clock(pos)}</span>
+        </div>
       </div>
       <input ref={picker} type="file" accept="audio/*" multiple hidden onChange={(e) => openFiles(e.target.files)} />
     </div>

@@ -6,16 +6,18 @@ import {
   useState,
   type PointerEvent as ReactPointerEvent,
 } from "react";
+import { aboutBox } from "../shell/AboutBox";
 import type { MenuItem } from "../shell/ContextMenu";
 import { MenuBar } from "../shell/MenuBar";
-import { confirmBox, msgBox } from "../shell/MessageBox";
+import { askBox, confirmBox } from "../shell/MessageBox";
+import { Check } from "./PropertySheet";
 import type { AppProps } from "../../lib/registry";
 import {
   RANKS,
   SUITS,
   autoStep,
-  canAutoFinish,
   canDrop,
+  canRecycle,
   cardsOf,
   deal,
   drawCards,
@@ -25,6 +27,7 @@ import {
   pickUp,
   timeBonus,
   toFoundation,
+  vegasScore,
   type Card,
   type Game,
   type Pile,
@@ -33,6 +36,7 @@ import { play } from "../../lib/sound";
 import { cls } from "../../lib/ui";
 import { useSettings } from "../../store/settings";
 import { useWindows } from "../../store/windows";
+import "../../styles/cards.css";
 import "../../styles/solitaire.css";
 
 const CW = 71,
@@ -43,7 +47,7 @@ const CW = 71,
   UP = 18; // and under face-up ones; shrinks when a column would run off the bottom
 const BOARD_W = 7 * CW + 8 * GAP;
 const TAB_Y = TOP + CH + 18;
-export const BACKS = ["Lattice", "Diamonds", "Waves"];
+const BACKS = ["Blue weave", "Red weave", "Fish", "Beach", "Castle", "Robot", "Roses", "Shells"];
 const idOf = (c: Card) => `${c.suit}-${c.rank}`;
 const pileKey = (p: Pile) => ("i" in p ? `${p.kind}${p.i}` : p.kind);
 const colX = (i: number) => GAP + i * (CW + GAP);
@@ -81,10 +85,7 @@ function Face({ card }: { card: Card }) {
         {suit}
       </span>
       {card.rank > 10 ? (
-        <span className="sol-court">
-          <b>{rank}</b>
-          <i>{suit}</i>
-        </span>
+        <span className={`sol-court card-court-${card.suit}-${card.rank}`} />
       ) : (
         PIPS[card.rank]!.map(([x, y, f], k) => (
           <span
@@ -130,6 +131,15 @@ function Celebration({ game, scale, onDone }: { game: Game; scale: number; onDon
       }
     let cur: { card: Card; x: number; y: number; vx: number; vy: number } | undefined;
     let raf = 0;
+    // Every card lies face up on a foundation now, so the court pictures can be taken from the page.
+    const courts = new Map<string, HTMLImageElement>();
+    for (const { card } of queue) {
+      if (card.rank < 11) continue;
+      const el = document.querySelector(`.card-court-${card.suit}-${card.rank}`);
+      const img = new Image();
+      img.src = el ? getComputedStyle(el).backgroundImage.replace(/^url\("?|"?\)$/g, "") : "";
+      courts.set(idOf(card), img);
+    }
     const drawCard = (card: Card, x: number, y: number) => {
       g.fillStyle = "#fff";
       g.strokeStyle = "#000";
@@ -140,11 +150,17 @@ function Celebration({ game, scale, onDone }: { game: Game; scale: number; onDon
       g.fillStyle = isRed(card) ? "#d00" : "#000";
       g.font = `bold ${Math.round(14 * scale)}px Arial`;
       g.fillText(RANKS[card.rank]!, x + 4 * scale, y + 15 * scale);
-      g.fillText(SUITS[card.suit], x + 4 * scale, y + 30 * scale);
-      g.font = `${Math.round(36 * scale)}px Arial`;
+      g.fillText(SUITS[card.suit], x + 4 * scale, y + 27 * scale);
+      const court = courts.get(idOf(card));
+      if (court?.complete && court.naturalWidth)
+        return g.drawImage(court, x + 13 * scale, y + 12 * scale, 45 * scale, 72 * scale);
       g.textAlign = "center";
-      g.fillText(SUITS[card.suit], x + w / 2, y + h / 2 + 12 * scale);
+      g.textBaseline = "middle";
+      g.font = `${Math.round((card.rank === 1 ? 42 : 15) * scale)}px Arial`;
+      for (const [px, py] of PIPS[card.rank] ?? [])
+        g.fillText(SUITS[card.suit], x + (w * px) / 100, y + (h * py) / 100);
       g.textAlign = "start";
+      g.textBaseline = "alphabetic";
     };
     const tick = () => {
       if (!cur) {
@@ -175,7 +191,11 @@ function Celebration({ game, scale, onDone }: { game: Game; scale: number; onDon
 }
 
 export default function Solitaire({ win }: AppProps) {
-  const { draw, back } = useSettings((s) => s.sol);
+  const saved = useSettings((s) => s.sol);
+  const { draw, back, scoring = "standard", timed = true, status = true, outline = false } = saved;
+  const set = (p: Partial<typeof saved>) =>
+    useSettings.getState().update({ sol: { ...useSettings.getState().sol, ...p } });
+  const [sending, setSending] = useState(false); // a right-click is sending cards to the foundations
   const [game, setGame] = useState(() => deal(newSeed(), draw));
   const [history, setHistory] = useState<Game[]>([]);
   const [drag, setDrag] = useState<Drag | null>(null);
@@ -212,7 +232,7 @@ export default function Solitaire({ win }: AppProps) {
     }
     if (isWon(next)) {
       const secs = Math.max(1, Math.floor((Date.now() - (started ?? Date.now())) / 1000));
-      const bonus = timeBonus(secs);
+      const bonus = timed && scoring === "standard" ? timeBonus(secs) : 0;
       setGame({ ...next, score: next.score + bonus });
       setWon({ bonus, seconds: secs });
       setCelebrate(true);
@@ -233,10 +253,10 @@ export default function Solitaire({ win }: AppProps) {
     setHistory((h) => h.slice(0, -1));
     setGame(prev);
   };
-  // When nothing is hidden any more, finish the game for the player, one card at a time so it reads as play.
+  // One card at a time, so it reads as play.
   useEffect(() => {
-    if (!canAutoFinish(game) || drag) return;
-    const t = setTimeout(() => commit(autoStep(game)), 90);
+    if (!sending) return;
+    const t = setTimeout(() => setSending(commit(autoStep(game))), 90);
     return () => clearTimeout(t);
   });
 
@@ -304,7 +324,8 @@ export default function Solitaire({ win }: AppProps) {
   const down = (e: ReactPointerEvent, pile: Pile, index: number) => {
     if (e.button !== 0 || won) return;
     e.stopPropagation();
-    if (pile.kind === "stock") return void commit(drawCards(game));
+    if (pile.kind === "stock")
+      return void ((game.stock.length || canRecycle(game, scoring === "vegas")) && commit(drawCards(game)));
     const run = pickUp(game, pile, index);
     if (!run) return;
     const p = toBoard(e);
@@ -347,46 +368,93 @@ export default function Solitaire({ win }: AppProps) {
     if (best) commit(move(game, drag.from, drag.index, best.pile));
   };
 
+  const help = () => useWindows.getState().open("helpctr", { page: "solitaire" });
+  const chooseDeck = async () => {
+    const v = await askBox(
+      "Select Card Back",
+      { back },
+      (v, setValue) => (
+        <div className="sol-backs" role="radiogroup" aria-label="Card back">
+          {BACKS.map((name, i) => (
+            <button
+              key={name}
+              type="button"
+              role="radio"
+              aria-checked={v.back === i}
+              aria-label={name}
+              className={cls("flat", v.back === i && "on")}
+              onClick={() => setValue({ back: i })}
+            >
+              <span className={`card-back-${i}`} />
+            </button>
+          ))}
+        </div>
+      ),
+      { className: "sol-deck" },
+    );
+    if (v) set(v);
+  };
+  const options = async () => {
+    const v = await askBox("Options", { draw, scoring, timed, status, outline }, (v, setValue) => (
+      <>
+        <div className="sol-options">
+          <fieldset>
+            <legend>Draw</legend>
+            <Check radio id="sol-1" label="Draw One" checked={v.draw === 1} onChange={() => setValue({ draw: 1 })} />
+            <Check radio id="sol-3" label="Draw Three" checked={v.draw === 3} onChange={() => setValue({ draw: 3 })} />
+          </fieldset>
+          <fieldset>
+            <legend>Scoring</legend>
+            {(["standard", "vegas", "none"] as const).map((s) => (
+              <Check
+                key={s}
+                radio
+                id={`sol-${s}`}
+                label={s[0]!.toUpperCase() + s.slice(1)}
+                checked={v.scoring === s}
+                onChange={() => setValue({ scoring: s })}
+              />
+            ))}
+          </fieldset>
+        </div>
+        <div className="sol-options">
+          <Check id="sol-timed" label="Timed game" checked={v.timed} onChange={(on) => setValue({ timed: on })} />
+          <Check
+            id="sol-outline"
+            label="Outline dragging"
+            checked={v.outline}
+            onChange={(on) => setValue({ outline: on })}
+          />
+          <Check id="sol-status" label="Status bar" checked={v.status} onChange={(on) => setValue({ status: on })} />
+        </div>
+      </>
+    ));
+    if (!v) return;
+    set(v);
+    // Changing the rules deals a new game, as in XP.
+    if (v.draw !== draw || v.scoring !== scoring || v.timed !== timed) newGame(v.draw);
+  };
+  // A timed standard game loses two points every ten seconds.
+  const penalty = timed && !won ? 2 * Math.floor(seconds / 10) : 0;
+  const score =
+    scoring === "vegas"
+      ? vegasScore(game).toString().replace(/^(-?)/, "$1$")
+      : String(Math.max(0, game.score - penalty));
+
   const menus: Record<string, MenuItem[]> = {
     Game: [
       { label: "Deal", hint: "F2", onClick: () => newGame() },
       "-",
       { label: "Undo", hint: "Ctrl+Z", disabled: !history.length || !!won, onClick: undo },
-      {
-        label: "Deck",
-        items: BACKS.map((b, i) => ({
-          label: b,
-          checked: back === i ? "radio" : false,
-          onClick: () => useSettings.getState().update({ sol: { draw, back: i } }),
-        })),
-      },
-      {
-        label: "Options",
-        items: [1, 3].map((d) => ({
-          label: d === 1 ? "Draw One" : "Draw Three",
-          checked: draw === d ? "radio" : false,
-          onClick: () => {
-            useSettings.getState().update({ sol: { draw: d as 1 | 3, back } });
-            newGame(d as 1 | 3);
-          },
-        })),
-      },
+      { label: "Deck...", onClick: chooseDeck },
+      { label: "Options...", onClick: options },
       "-",
       { label: "Exit", onClick: () => useWindows.getState().close(win.id) },
     ],
     Help: [
-      {
-        label: "How to Play",
-        onClick: () =>
-          msgBox(
-            "Build the four foundations up by suit, from Ace to King.\n\nOn the seven columns, stack cards down in alternating colors. Only a King can fill an empty column. Click the deck to turn over cards; double-click a card to send it to a foundation.",
-            { title: "Solitaire Help" },
-          ),
-      },
-      {
-        label: "About Solitaire",
-        onClick: () => msgBox("Solitaire\nPart of the XP Desktop clone.", { title: "About Solitaire" }),
-      },
+      { label: "Contents", hint: "F1", onClick: help },
+      "-",
+      { label: "About Solitaire", onClick: () => aboutBox("Solitaire", "sol") },
     ],
   };
 
@@ -396,9 +464,10 @@ export default function Solitaire({ win }: AppProps) {
       className="solitaire"
       tabIndex={0}
       onKeyDown={(e) => {
-        if (e.key === "F2") {
+        if (e.key === "F2" || e.key === "F1") {
           e.preventDefault();
-          newGame();
+          if (e.key === "F1") help();
+          else newGame();
         } else if (e.ctrlKey && e.key.toLowerCase() === "z") {
           e.preventDefault();
           undo();
@@ -409,6 +478,7 @@ export default function Solitaire({ win }: AppProps) {
       <div
         ref={board}
         className="sol-board"
+        onContextMenu={() => !won && setSending(true)}
         onPointerMove={moveDrag}
         onPointerUp={up}
         onPointerCancel={() => setDrag(null)}
@@ -420,7 +490,11 @@ export default function Solitaire({ win }: AppProps) {
             return (
               <div
                 key={pileKey(p)}
-                className={cls("sol-slot", p.kind, empty && (game.waste.length ? "recycle" : "done"))}
+                className={cls(
+                  "sol-slot",
+                  p.kind,
+                  empty && (canRecycle(game, scoring === "vegas") ? "recycle" : "done"),
+                )}
                 style={{ left: x, top: y }}
                 onPointerDown={(e) => p.kind === "stock" && down(e, p, 0)}
               />
@@ -435,8 +509,8 @@ export default function Solitaire({ win }: AppProps) {
                 data-card={`${RANKS[card.rank]}${SUITS[card.suit]}`}
                 className={cls(
                   "sol-card",
-                  card.up ? (isRed(card) ? "red" : "black") : `back back-${back}`,
-                  lifted && "lifted",
+                  card.up ? (isRed(card) ? "red" : "black") : `back card-back-${back}`,
+                  lifted && (outline ? "outline" : "lifted"),
                 )}
                 style={{
                   left: x,
@@ -453,13 +527,13 @@ export default function Solitaire({ win }: AppProps) {
         </div>
         {celebrate && <Celebration game={game} scale={scale} onDone={afterCelebration} />}
       </div>
-      <div className="status-bar">
-        <p className="status-bar-field">
-          {won ? `Time bonus: ${won.bonus}` : canAutoFinish(game) ? "Finishing..." : ""}
-        </p>
-        <p className="status-bar-field sol-score">Score: {game.score}</p>
-        <p className="status-bar-field sol-time">Time: {seconds}</p>
-      </div>
+      {status && (
+        <div className="status-bar sol-status">
+          {won && !!won.bonus && <span>Bonus: {won.bonus}</span>}
+          {scoring !== "none" && <span className="sol-score">Score: {score}</span>}
+          {timed && <span className="sol-time">Time: {seconds}</span>}
+        </div>
+      )}
     </div>
   );
 }

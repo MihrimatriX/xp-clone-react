@@ -10,8 +10,10 @@ test("Picture viewer opens a sample picture and walks the folder", async ({ page
   await expect(windowTitled(page, /Lake\.svg/)).toBeVisible();
   await page.keyboard.press("ArrowLeft");
   await expect(windowTitled(page, /Aurora\.svg/)).toBeVisible();
+  const width = async () => (await win.locator(".pv-stage img").boundingBox())!.width;
+  const fitted = await width();
   await win.getByRole("button", { name: /Zoom In/ }).click();
-  await expect(win.locator(".pv-zoom")).toHaveText(/%$/);
+  await expect.poll(width).toBeGreaterThan(fitted);
 
   // SVG samples rotate too, as vectors: a 640x480 picture becomes 480x640.
   const size = () => win.locator(".pv-stage img").evaluate((i: HTMLImageElement) => [i.naturalWidth, i.naturalHeight]);
@@ -92,5 +94,6 @@ test("Task Manager lists windows and ends a task", async ({ page }) => {
   await tm.getByRole("tab", { name: "Processes" }).click();
   await expect(tm.getByRole("row", { name: /explorer\.exe/ })).toBeVisible();
   await tm.getByRole("tab", { name: "Performance" }).click();
-  await expect(tm.locator("canvas.tm-graph")).toBeVisible();
+  await expect(tm.locator("canvas.tm-graph")).toHaveCount(2); // CPU and page file
+  await expect(tm.getByText("Commit Charge (K)")).toBeInViewport();
 });

@@ -7,7 +7,10 @@ const names = (parentId: string) =>
   childrenOf(fs().nodes, parentId)
     .map((n) => n.name)
     .sort();
-beforeEach(() => useFs.setState({ nodes: initial }));
+beforeEach(() => {
+  useFs.setState({ nodes: initial });
+  fs().create(DESKTOP, "Read Me.txt", "file");
+});
 
 test("uniqueName numbers like XP and ignores case", () => {
   const n = fs().nodes;
@@ -94,4 +97,36 @@ test("an older saved disk gains new seed files on migration without losing its o
   const out = (await migrate({ nodes: old }, 1)) as { nodes: Record<string, unknown> };
   expect(out.nodes["pic-sunset"]).toBeDefined();
   expect(out.nodes["mine"]).toBeDefined();
+});
+
+test("a version 2 disk gains the system folders but not files its owner deleted", async () => {
+  const { seed } = await import("./seed");
+  const migrate = useFs.persist.getOptions().migrate!;
+  const old = seed();
+  for (const id of ["notes", "sys32", "exe-calc", "shared"]) delete old[id];
+  const out = (await migrate({ nodes: old }, 2)) as { nodes: Record<string, unknown> };
+  expect(Object.keys(out.nodes)).toEqual(expect.arrayContaining(["sys32", "exe-calc", "shared"]));
+  expect(out.nodes["notes"]).toBeUndefined();
+});
+
+test("a version 3 disk gains the desktop shortcuts, but none for a program its owner deleted", async () => {
+  const { seed } = await import("./seed");
+  const migrate = useFs.persist.getOptions().migrate!;
+  const old = seed();
+  for (const n of Object.values(old)) if (n.name.endsWith(".lnk")) delete old[n.id];
+  for (const id of ["msn", "exe-msnmsgr", "exe-sol"]) delete old[id];
+  const out = (await migrate({ nodes: old }, 3)) as { nodes: Record<string, unknown> };
+  expect(Object.keys(out.nodes)).toEqual(expect.arrayContaining(["lnk-exe-msnmsgr", "exe-msnmsgr", "lnk-exe-mspaint"]));
+  expect(out.nodes["lnk-exe-sol"]).toBeUndefined();
+  expect(Object.keys(((await migrate({ nodes: old }, 4)) as { nodes: Record<string, unknown> }).nodes)).toHaveLength(
+    Object.keys(old).length,
+  );
+});
+
+test("every shortcut on a new disk points at a program that exists", async () => {
+  const { seed } = await import("./seed");
+  const nodes = seed();
+  const links = Object.values(nodes).filter((n) => n.name.endsWith(".lnk"));
+  expect(links.length).toBe(10);
+  for (const n of links) expect(nodes[n.content]?.name).toEndWith(".exe");
 });

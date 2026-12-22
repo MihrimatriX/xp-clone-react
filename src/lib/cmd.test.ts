@@ -49,3 +49,25 @@ test("echo, unknown commands and start", () => {
   expect(r.tryRun).toBe("frobnicate now");
   expect(exec("start notepad", ROOT).start).toBe("notepad");
 });
+
+test("copy, move and ren work on files", () => {
+  const desk = (name: string) => findChild(useFs.getState().nodes, DESKTOP, name);
+  useFs.getState().create(DESKTOP, "a.txt", "file", "one");
+  expect(exec("copy a.txt b.txt", DESKTOP).out.at(-1)).toMatch(/1 file\(s\) copied/);
+  expect(desk("b.txt")!.content).toBe("one");
+  expect(exec("ren b.txt c.txt", DESKTOP).out).toEqual([]);
+  expect(desk("b.txt")).toBeUndefined();
+  exec("md Box", DESKTOP);
+  exec("move c.txt Box", DESKTOP);
+  expect(desk("c.txt")).toBeUndefined();
+  expect(findChild(useFs.getState().nodes, desk("Box")!.id, "c.txt")!.content).toBe("one");
+  expect(exec("copy ghost.txt x.txt", DESKTOP).out[0]).toBe("The system cannot find the file specified.");
+});
+
+test("color, title and shutdown talk to the window", () => {
+  expect(exec("color 0a", ROOT).color).toBe("0a");
+  expect(exec("title My prompt", ROOT).title).toBe("My prompt");
+  expect(exec("shutdown -s", ROOT).power).toBe("shutdown");
+  expect(exec("shutdown -r", ROOT).power).toBe("restart");
+  expect(exec("tree", DOCS).out.some((l) => l.includes("My Pictures"))).toBe(true);
+});

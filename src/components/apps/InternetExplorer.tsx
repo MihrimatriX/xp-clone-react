@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { openMenuUnder, type MenuItem } from "../shell/ContextMenu";
-import { msgBox } from "../shell/MessageBox";
+import { aboutBox } from "../shell/AboutBox";
 import { Icon, cls } from "../../lib/ui";
 import { useTitle } from "../shell/Window";
 import { useWindows } from "../../store/windows";
@@ -47,7 +47,7 @@ function initialState(url: string): Tab["state"] {
 const makeTab = (url: string): Tab => ({ id: nextTab++, history: [url], at: 0, state: initialState(url), reload: 0 });
 function titleOf(t: Tab) {
   const url = current(t);
-  if (url === HOME) return "XP Desktop Home";
+  if (url === HOME) return "Welcome to Internet Explorer";
   if (url === NEW_TAB) return "New Tab";
   if (t.state === "error") return "Cannot find server";
   try {
@@ -85,13 +85,19 @@ export default function InternetExplorer({ win }: AppProps) {
     setTabs(rest);
     if (id === tab.id) setActiveId(rest[Math.max(0, i - 1)]!.id);
   };
+  const [zoom, setZoom] = useState(100);
+  const zoomMenu: MenuItem[] = [400, 200, 150, 125, 100, 75, 50].map((z) => ({
+    label: `${z}%`,
+    checked: zoom === z ? "radio" : false,
+    onClick: () => setZoom(z),
+  }));
   const favorites: MenuItem[] = LINKS.map(([label, href]) => ({ label, icon: "globe", onClick: () => go(href) }));
   const pageMenu: MenuItem[] = [
     { label: "New Tab", hint: "Ctrl+T", onClick: newTab },
     { label: "New Window", hint: "Ctrl+N", onClick: () => useWindows.getState().open("iexplore") },
     "-",
     {
-      label: "Open in Real Browser Tab",
+      label: "Open in Another Browser",
       disabled: current(tab).startsWith("about:"),
       onClick: () => window.open(current(tab), "_blank", "noopener"),
     },
@@ -104,10 +110,7 @@ export default function InternetExplorer({ win }: AppProps) {
     "-",
     {
       label: "About Internet Explorer",
-      onClick: () =>
-        msgBox("Windows Internet Explorer\nVersion 7.0\n\nPart of the XP Desktop clone.", {
-          title: "About Internet Explorer",
-        }),
+      onClick: () => aboutBox("Internet Explorer 7", "globe"),
     },
   ];
 
@@ -198,7 +201,7 @@ export default function InternetExplorer({ win }: AppProps) {
           </button>
         </div>
       </div>
-      <div className="ie-view">
+      <div className="ie-view" style={{ zoom: `${zoom}%` }}>
         {tabs.map((t) => (
           <div key={t.id} className="ie-page" hidden={t.id !== tab.id}>
             <Page tab={t} go={go} settle={(state) => settle(t.id, state)} retry={() => reload(t)} />
@@ -210,9 +213,13 @@ export default function InternetExplorer({ win }: AppProps) {
           {{ loading: `Waiting for ${current(tab)}...`, error: "Cannot find server", done: "Done" }[tab.state]}
         </p>
         <p className="status-bar-field">
-          <Icon name="globe" /> Internet
+          <Icon name="earth" /> Internet
         </p>
-        <p className="status-bar-field">100%</p>
+        <p className="status-bar-field">
+          <button className="flat ie-zoom" title="Change Zoom Level" onClick={(e) => openMenuUnder(e, zoomMenu)}>
+            <Icon name="pv-zoomin" /> {zoom}% ▾
+          </button>
+        </p>
       </div>
     </div>
   );

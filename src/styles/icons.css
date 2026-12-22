@@ -1,0 +1,691 @@
+/* Generated list: one class per SVG in assets/icons. */
+.ico-accessibility {
+  --img: url("../assets/icons/accessibility.svg");
+}
+.ico-addremove {
+  --img: url("../assets/icons/addremove.svg");
+}
+.ico-app {
+  --img: url("../assets/icons/app.svg");
+}
+.ico-appearance {
+  --img: url("../assets/icons/appearance.svg");
+}
+.ico-back {
+  --img: url("../assets/icons/back.svg");
+}
+.ico-calc {
+  --img: url("../assets/icons/calc.svg");
+}
+.ico-cdrom {
+  --img: url("../assets/icons/cdrom.svg");
+}
+.ico-cmd {
+  --img: url("../assets/icons/cmd.svg");
+}
+.ico-computer {
+  --img: url("../assets/icons/computer.svg");
+}
+.ico-control {
+  --img: url("../assets/icons/control.svg");
+}
+.ico-datetime {
+  --img: url("../assets/icons/datetime.svg");
+}
+.ico-desktop {
+  --img: url("../assets/icons/desktop.svg");
+}
+.ico-display {
+  --img: url("../assets/icons/display.svg");
+}
+.ico-documents {
+  --img: url("../assets/icons/documents.svg");
+}
+.ico-drive {
+  --img: url("../assets/icons/drive.svg");
+}
+.ico-earth {
+  --img: url("../assets/icons/earth.svg");
+}
+.ico-emo-angel {
+  --img: url("../assets/icons/emo-angel.svg");
+}
+.ico-emo-angry {
+  --img: url("../assets/icons/emo-angry.svg");
+}
+.ico-emo-ball {
+  --img: url("../assets/icons/emo-ball.svg");
+}
+.ico-emo-broken {
+  --img: url("../assets/icons/emo-broken.svg");
+}
+.ico-emo-cake {
+  --img: url("../assets/icons/emo-cake.svg");
+}
+.ico-emo-camera {
+  --img: url("../assets/icons/emo-camera.svg");
+}
+.ico-emo-cat {
+  --img: url("../assets/icons/emo-cat.svg");
+}
+.ico-emo-clock {
+  --img: url("../assets/icons/emo-clock.svg");
+}
+.ico-emo-coffee {
+  --img: url("../assets/icons/emo-coffee.svg");
+}
+.ico-emo-computer {
+  --img: url("../assets/icons/emo-computer.svg");
+}
+.ico-emo-confused {
+  --img: url("../assets/icons/emo-confused.svg");
+}
+.ico-emo-cool {
+  --img: url("../assets/icons/emo-cool.svg");
+}
+.ico-emo-cry {
+  --img: url("../assets/icons/emo-cry.svg");
+}
+.ico-emo-devil {
+  --img: url("../assets/icons/emo-devil.svg");
+}
+.ico-emo-dog {
+  --img: url("../assets/icons/emo-dog.svg");
+}
+.ico-emo-dontknow {
+  --img: url("../assets/icons/emo-dontknow.svg");
+}
+.ico-emo-eyeroll {
+  --img: url("../assets/icons/emo-eyeroll.svg");
+}
+.ico-emo-film {
+  --img: url("../assets/icons/emo-film.svg");
+}
+.ico-emo-gift {
+  --img: url("../assets/icons/emo-gift.svg");
+}
+.ico-emo-heart {
+  --img: url("../assets/icons/emo-heart.svg");
+}
+.ico-emo-idea {
+  --img: url("../assets/icons/emo-idea.svg");
+}
+.ico-emo-kiss {
+  --img: url("../assets/icons/emo-kiss.svg");
+}
+.ico-emo-laugh {
+  --img: url("../assets/icons/emo-laugh.svg");
+}
+.ico-emo-mail {
+  --img: url("../assets/icons/emo-mail.svg");
+}
+.ico-emo-moon {
+  --img: url("../assets/icons/emo-moon.svg");
+}
+.ico-emo-nerd {
+  --img: url("../assets/icons/emo-nerd.svg");
+}
+.ico-emo-neutral {
+  --img: url("../assets/icons/emo-neutral.svg");
+}
+.ico-emo-no {
+  --img: url("../assets/icons/emo-no.svg");
+}
+.ico-emo-note {
+  --img: url("../assets/icons/emo-note.svg");
+}
+.ico-emo-party {
+  --img: url("../assets/icons/emo-party.svg");
+}
+.ico-emo-phone {
+  --img: url("../assets/icons/emo-phone.svg");
+}
+.ico-emo-pizza {
+  --img: url("../assets/icons/emo-pizza.svg");
+}
+.ico-emo-rainbow {
+  --img: url("../assets/icons/emo-rainbow.svg");
+}
+.ico-emo-rose {
+  --img: url("../assets/icons/emo-rose.svg");
+}
+.ico-emo-sad {
+  --img: url("../assets/icons/emo-sad.svg");
+}
+.ico-emo-sarcastic {
+  --img: url("../assets/icons/emo-sarcastic.svg");
+}
+.ico-emo-secret {
+  --img: url("../assets/icons/emo-secret.svg");
+}
+.ico-emo-shy {
+  --img: url("../assets/icons/emo-shy.svg");
+}
+.ico-emo-sick {
+  --img: url("../assets/icons/emo-sick.svg");
+}
+.ico-emo-sleepy {
+  --img: url("../assets/icons/emo-sleepy.svg");
+}
+.ico-emo-smile {
+  --img: url("../assets/icons/emo-smile.svg");
+}
+.ico-emo-star {
+  --img: url("../assets/icons/emo-star.svg");
+}
+.ico-emo-sun {
+  --img: url("../assets/icons/emo-sun.svg");
+}
+.ico-emo-surprised {
+  --img: url("../assets/icons/emo-surprised.svg");
+}
+.ico-emo-teeth {
+  --img: url("../assets/icons/emo-teeth.svg");
+}
+.ico-emo-thinking {
+  --img: url("../assets/icons/emo-thinking.svg");
+}
+.ico-emo-tongue {
+  --img: url("../assets/icons/emo-tongue.svg");
+}
+.ico-emo-wilted {
+  --img: url("../assets/icons/emo-wilted.svg");
+}
+.ico-emo-wink {
+  --img: url("../assets/icons/emo-wink.svg");
+}
+.ico-emo-yes {
+  --img: url("../assets/icons/emo-yes.svg");
+}
+.ico-error {
+  --img: url("../assets/icons/error.svg");
+}
+.ico-face-cool {
+  --img: url("../assets/icons/face-cool.svg");
+}
+.ico-face-dead {
+  --img: url("../assets/icons/face-dead.svg");
+}
+.ico-face-oh {
+  --img: url("../assets/icons/face-oh.svg");
+}
+.ico-face-smile {
+  --img: url("../assets/icons/face-smile.svg");
+}
+.ico-fd-newfolder {
+  --img: url("../assets/icons/fd-newfolder.svg");
+}
+.ico-file {
+  --img: url("../assets/icons/file.svg");
+}
+.ico-file-doc {
+  --img: url("../assets/icons/file-doc.svg");
+}
+.ico-file-img {
+  --img: url("../assets/icons/file-img.svg");
+}
+.ico-file-ini {
+  --img: url("../assets/icons/file-ini.svg");
+}
+.ico-file-music {
+  --img: url("../assets/icons/file-music.svg");
+}
+.ico-file-txt {
+  --img: url("../assets/icons/file-txt.svg");
+}
+.ico-flag {
+  --img: url("../assets/icons/flag.svg");
+}
+.ico-floppy {
+  --img: url("../assets/icons/floppy.svg");
+}
+.ico-folder {
+  --img: url("../assets/icons/folder.svg");
+}
+.ico-folder-fonts {
+  --img: url("../assets/icons/folder-fonts.svg");
+}
+.ico-folder-music {
+  --img: url("../assets/icons/folder-music.svg");
+}
+.ico-folder-open {
+  --img: url("../assets/icons/folder-open.svg");
+}
+.ico-folder-pics {
+  --img: url("../assets/icons/folder-pics.svg");
+}
+.ico-folder-recent {
+  --img: url("../assets/icons/folder-recent.svg");
+}
+.ico-folder-shared {
+  --img: url("../assets/icons/folder-shared.svg");
+}
+.ico-folders {
+  --img: url("../assets/icons/folders.svg");
+}
+.ico-forward {
+  --img: url("../assets/icons/forward.svg");
+}
+.ico-gear {
+  --img: url("../assets/icons/gear.svg");
+}
+.ico-globe {
+  --img: url("../assets/icons/globe.svg");
+}
+.ico-go {
+  --img: url("../assets/icons/go.svg");
+}
+.ico-hardware {
+  --img: url("../assets/icons/hardware.svg");
+}
+.ico-help {
+  --img: url("../assets/icons/help.svg");
+}
+.ico-home {
+  --img: url("../assets/icons/home.svg");
+}
+.ico-ie-back {
+  --img: url("../assets/icons/ie-back.svg");
+}
+.ico-ie-forward {
+  --img: url("../assets/icons/ie-forward.svg");
+}
+.ico-imgview {
+  --img: url("../assets/icons/imgview.svg");
+}
+.ico-info {
+  --img: url("../assets/icons/info.svg");
+}
+.ico-logoff {
+  --img: url("../assets/icons/logoff.svg");
+}
+.ico-mail {
+  --img: url("../assets/icons/mail.svg");
+}
+.ico-messenger {
+  --img: url("../assets/icons/messenger.svg");
+}
+.ico-mine {
+  --img: url("../assets/icons/mine.svg");
+}
+.ico-mine-x {
+  --img: url("../assets/icons/mine-x.svg");
+}
+.ico-msn-add {
+  --img: url("../assets/icons/msn-add.svg");
+}
+.ico-msn-away {
+  --img: url("../assets/icons/msn-away.svg");
+}
+.ico-msn-background {
+  --img: url("../assets/icons/msn-background.svg");
+}
+.ico-msn-buddies {
+  --img: url("../assets/icons/msn-buddies.svg");
+}
+.ico-msn-busy {
+  --img: url("../assets/icons/msn-busy.svg");
+}
+.ico-msn-butterfly {
+  --img: url("../assets/icons/msn-butterfly.svg");
+}
+.ico-msn-files {
+  --img: url("../assets/icons/msn-files.svg");
+}
+.ico-msn-font {
+  --img: url("../assets/icons/msn-font.svg");
+}
+.ico-msn-games {
+  --img: url("../assets/icons/msn-games.svg");
+}
+.ico-msn-group {
+  --img: url("../assets/icons/msn-group.svg");
+}
+.ico-msn-invite {
+  --img: url("../assets/icons/msn-invite.svg");
+}
+.ico-msn-nudge {
+  --img: url("../assets/icons/msn-nudge.svg");
+}
+.ico-msn-offline {
+  --img: url("../assets/icons/msn-offline.svg");
+}
+.ico-msn-online {
+  --img: url("../assets/icons/msn-online.svg");
+}
+.ico-msn-signedout {
+  --img: url("../assets/icons/msn-signedout.svg");
+}
+.ico-msn-video {
+  --img: url("../assets/icons/msn-video.svg");
+}
+.ico-msn-voice {
+  --img: url("../assets/icons/msn-voice.svg");
+}
+.ico-msn-wink {
+  --img: url("../assets/icons/msn-wink.svg");
+}
+.ico-network {
+  --img: url("../assets/icons/network.svg");
+}
+.ico-network-places {
+  --img: url("../assets/icons/network-places.svg");
+}
+.ico-none {
+  --img: url("../assets/icons/none.svg");
+}
+.ico-notepad {
+  --img: url("../assets/icons/notepad.svg");
+}
+.ico-oe {
+  --img: url("../assets/icons/oe.svg");
+}
+.ico-oe-addresses {
+  --img: url("../assets/icons/oe-addresses.svg");
+}
+.ico-oe-drafts {
+  --img: url("../assets/icons/oe-drafts.svg");
+}
+.ico-oe-forward {
+  --img: url("../assets/icons/oe-forward.svg");
+}
+.ico-oe-inbox {
+  --img: url("../assets/icons/oe-inbox.svg");
+}
+.ico-oe-local {
+  --img: url("../assets/icons/oe-local.svg");
+}
+.ico-oe-new {
+  --img: url("../assets/icons/oe-new.svg");
+}
+.ico-oe-outbox {
+  --img: url("../assets/icons/oe-outbox.svg");
+}
+.ico-oe-read {
+  --img: url("../assets/icons/oe-read.svg");
+}
+.ico-oe-reply {
+  --img: url("../assets/icons/oe-reply.svg");
+}
+.ico-oe-replyall {
+  --img: url("../assets/icons/oe-replyall.svg");
+}
+.ico-oe-sendrecv {
+  --img: url("../assets/icons/oe-sendrecv.svg");
+}
+.ico-oe-sent {
+  --img: url("../assets/icons/oe-sent.svg");
+}
+.ico-oe-unread {
+  --img: url("../assets/icons/oe-unread.svg");
+}
+.ico-page {
+  --img: url("../assets/icons/page.svg");
+}
+.ico-paint {
+  --img: url("../assets/icons/paint.svg");
+}
+.ico-paint-clear {
+  --img: url("../assets/icons/paint-clear.svg");
+}
+.ico-paint-opaque {
+  --img: url("../assets/icons/paint-opaque.svg");
+}
+.ico-performance {
+  --img: url("../assets/icons/performance.svg");
+}
+.ico-printer {
+  --img: url("../assets/icons/printer.svg");
+}
+.ico-pv-actual {
+  --img: url("../assets/icons/pv-actual.svg");
+}
+.ico-pv-copy {
+  --img: url("../assets/icons/pv-copy.svg");
+}
+.ico-pv-delete {
+  --img: url("../assets/icons/pv-delete.svg");
+}
+.ico-pv-fit {
+  --img: url("../assets/icons/pv-fit.svg");
+}
+.ico-pv-next {
+  --img: url("../assets/icons/pv-next.svg");
+}
+.ico-pv-prev {
+  --img: url("../assets/icons/pv-prev.svg");
+}
+.ico-pv-rotccw {
+  --img: url("../assets/icons/pv-rotccw.svg");
+}
+.ico-pv-rotcw {
+  --img: url("../assets/icons/pv-rotcw.svg");
+}
+.ico-pv-slideshow {
+  --img: url("../assets/icons/pv-slideshow.svg");
+}
+.ico-pv-wallpaper {
+  --img: url("../assets/icons/pv-wallpaper.svg");
+}
+.ico-pv-zoomin {
+  --img: url("../assets/icons/pv-zoomin.svg");
+}
+.ico-pv-zoomout {
+  --img: url("../assets/icons/pv-zoomout.svg");
+}
+.ico-question {
+  --img: url("../assets/icons/question.svg");
+}
+.ico-recycle-empty {
+  --img: url("../assets/icons/recycle-empty.svg");
+}
+.ico-recycle-full {
+  --img: url("../assets/icons/recycle-full.svg");
+}
+.ico-refresh {
+  --img: url("../assets/icons/refresh.svg");
+}
+.ico-restart {
+  --img: url("../assets/icons/restart.svg");
+}
+.ico-run {
+  --img: url("../assets/icons/run.svg");
+}
+.ico-search {
+  --img: url("../assets/icons/search.svg");
+}
+.ico-security {
+  --img: url("../assets/icons/security.svg");
+}
+.ico-shield {
+  --img: url("../assets/icons/shield.svg");
+}
+.ico-shield-ok {
+  --img: url("../assets/icons/shield-ok.svg");
+}
+.ico-shutdown {
+  --img: url("../assets/icons/shutdown.svg");
+}
+.ico-sol {
+  --img: url("../assets/icons/sol.svg");
+}
+.ico-sounds {
+  --img: url("../assets/icons/sounds.svg");
+}
+.ico-standby {
+  --img: url("../assets/icons/standby.svg");
+}
+.ico-star {
+  --img: url("../assets/icons/star.svg");
+}
+.ico-start {
+  --img: url("../assets/icons/start.svg");
+}
+.ico-stop {
+  --img: url("../assets/icons/stop.svg");
+}
+.ico-switchuser {
+  --img: url("../assets/icons/switchuser.svg");
+}
+.ico-taskmgr {
+  --img: url("../assets/icons/taskmgr.svg");
+}
+.ico-tool-airbrush {
+  --img: url("../assets/icons/tool-airbrush.svg");
+}
+.ico-tool-brush {
+  --img: url("../assets/icons/tool-brush.svg");
+}
+.ico-tool-curve {
+  --img: url("../assets/icons/tool-curve.svg");
+}
+.ico-tool-ellipse {
+  --img: url("../assets/icons/tool-ellipse.svg");
+}
+.ico-tool-eraser {
+  --img: url("../assets/icons/tool-eraser.svg");
+}
+.ico-tool-fill {
+  --img: url("../assets/icons/tool-fill.svg");
+}
+.ico-tool-freeselect {
+  --img: url("../assets/icons/tool-freeselect.svg");
+}
+.ico-tool-line {
+  --img: url("../assets/icons/tool-line.svg");
+}
+.ico-tool-pencil {
+  --img: url("../assets/icons/tool-pencil.svg");
+}
+.ico-tool-pick {
+  --img: url("../assets/icons/tool-pick.svg");
+}
+.ico-tool-polygon {
+  --img: url("../assets/icons/tool-polygon.svg");
+}
+.ico-tool-rect {
+  --img: url("../assets/icons/tool-rect.svg");
+}
+.ico-tool-roundrect {
+  --img: url("../assets/icons/tool-roundrect.svg");
+}
+.ico-tool-select {
+  --img: url("../assets/icons/tool-select.svg");
+}
+.ico-tool-text {
+  --img: url("../assets/icons/tool-text.svg");
+}
+.ico-tool-zoom {
+  --img: url("../assets/icons/tool-zoom.svg");
+}
+.ico-up {
+  --img: url("../assets/icons/up.svg");
+}
+.ico-user {
+  --img: url("../assets/icons/user.svg");
+}
+.ico-user-ball {
+  --img: url("../assets/icons/user-ball.svg");
+}
+.ico-user-beach {
+  --img: url("../assets/icons/user-beach.svg");
+}
+.ico-user-cat {
+  --img: url("../assets/icons/user-cat.svg");
+}
+.ico-user-chess {
+  --img: url("../assets/icons/user-chess.svg");
+}
+.ico-user-duck {
+  --img: url("../assets/icons/user-duck.svg");
+}
+.ico-user-fish {
+  --img: url("../assets/icons/user-fish.svg");
+}
+.ico-user-flower {
+  --img: url("../assets/icons/user-flower.svg");
+}
+.ico-user-frog {
+  --img: url("../assets/icons/user-frog.svg");
+}
+.ico-user-guitar {
+  --img: url("../assets/icons/user-guitar.svg");
+}
+.ico-user-snow {
+  --img: url("../assets/icons/user-snow.svg");
+}
+.ico-users {
+  --img: url("../assets/icons/users.svg");
+}
+.ico-views {
+  --img: url("../assets/icons/views.svg");
+}
+.ico-volume {
+  --img: url("../assets/icons/volume.svg");
+}
+.ico-volume-mute {
+  --img: url("../assets/icons/volume-mute.svg");
+}
+.ico-warning {
+  --img: url("../assets/icons/warning.svg");
+}
+.ico-wmplayer {
+  --img: url("../assets/icons/wmplayer.svg");
+}
+.ico-wordpad {
+  --img: url("../assets/icons/wordpad.svg");
+}
+.ico-wp-bold {
+  --img: url("../assets/icons/wp-bold.svg");
+}
+.ico-wp-bullets {
+  --img: url("../assets/icons/wp-bullets.svg");
+}
+.ico-wp-center {
+  --img: url("../assets/icons/wp-center.svg");
+}
+.ico-wp-clock {
+  --img: url("../assets/icons/wp-clock.svg");
+}
+.ico-wp-copy {
+  --img: url("../assets/icons/wp-copy.svg");
+}
+.ico-wp-cut {
+  --img: url("../assets/icons/wp-cut.svg");
+}
+.ico-wp-find {
+  --img: url("../assets/icons/wp-find.svg");
+}
+.ico-wp-italic {
+  --img: url("../assets/icons/wp-italic.svg");
+}
+.ico-wp-left {
+  --img: url("../assets/icons/wp-left.svg");
+}
+.ico-wp-new {
+  --img: url("../assets/icons/wp-new.svg");
+}
+.ico-wp-open {
+  --img: url("../assets/icons/wp-open.svg");
+}
+.ico-wp-palette {
+  --img: url("../assets/icons/wp-palette.svg");
+}
+.ico-wp-paste {
+  --img: url("../assets/icons/wp-paste.svg");
+}
+.ico-wp-print {
+  --img: url("../assets/icons/wp-print.svg");
+}
+.ico-wp-right {
+  --img: url("../assets/icons/wp-right.svg");
+}
+.ico-wp-save {
+  --img: url("../assets/icons/wp-save.svg");
+}
+.ico-wp-underline {
+  --img: url("../assets/icons/wp-underline.svg");
+}
+.ico-wp-undo {
+  --img: url("../assets/icons/wp-undo.svg");
+}

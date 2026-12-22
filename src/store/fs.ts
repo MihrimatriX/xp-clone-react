@@ -1,7 +1,8 @@
 import { create } from "zustand";
-import { createJSONStorage, persist } from "zustand/middleware";
-import { BIN, DESKTOP, ROOT, SYSTEM, seed } from "./seed";
-export { BIN, DESKTOP, DOCS, PICS, ROOT } from "./seed";
+import { persist } from "zustand/middleware";
+import { diskStorage } from "./storage";
+import { ADDED_V3, ADDED_V4, BIN, DESKTOP, ROOT, SYSTEM, seed } from "./seed";
+export { BIN, DESKTOP, DOCS, PICS, ROOT, SHARED } from "./seed";
 
 export interface FsNode {
   id: string;
@@ -187,26 +188,18 @@ export const useFs = create<FsState>()(
     },
     {
       name: "xp-fs",
-      version: 2,
-      // Disks saved by an older version keep everything and gain the seed files added since (sample pictures, …).
+      version: 4,
+      // Disks saved by an older version keep everything and gain the seed files added since (sample pictures, system folders, …).
       migrate: (state, from) => {
         const nodes = { ...(state as { nodes: Nodes }).nodes };
-        if (from < 2)
-          for (const n of Object.values(seed())) if (!nodes[n.id] && n.parentId && nodes[n.parentId]) nodes[n.id] = n;
+        for (const n of Object.values(seed())) {
+          const isNew = from < 2 || (from < 3 && ADDED_V3.has(n.id)) || (from < 4 && ADDED_V4.has(n.id));
+          if (extOf(n.name) === "lnk" && !nodes[n.content]) continue; // its owner deleted the program
+          if (isNew && !nodes[n.id] && n.parentId && nodes[n.parentId]) nodes[n.id] = n;
+        }
         return { nodes } as FsState;
       },
-      storage: createJSONStorage(() => ({
-        getItem: (k) => localStorage.getItem(k),
-        // localStorage holds ~5 MB. A failed write keeps the change in memory and asks the shell to warn.
-        setItem: (k, v) => {
-          try {
-            localStorage.setItem(k, v);
-          } catch {
-            dispatchEvent(new Event("storage-full"));
-          }
-        },
-        removeItem: (k) => localStorage.removeItem(k),
-      })),
+      storage: diskStorage,
     },
   ),
 );

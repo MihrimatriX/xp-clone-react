@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { INITIAL, press } from "./calculator";
+import { INITIAL, press, shown } from "./calculator";
 
 const run = (keys: string) => keys.split(" ").reduce(press, INITIAL);
 
@@ -38,4 +38,18 @@ test("memory keys survive C", () => {
   const s = run("8 MS C 2 M+ C MR");
   expect(s.display).toBe("10");
   expect(press(s, "MC").memory).toBe(0);
+});
+
+test("a function's result counts as the second number", () => {
+  expect(run("2 + 9 sqrt +").display).toBe("5");
+  expect(run("1 0 0 + 1 0 % +").display).toBe("110");
+  expect(run("2 + * 3 =").display).toBe("6"); // the second operator replaces the first
+});
+
+test("the display always shows a decimal point, and digit groups when asked", () => {
+  expect(shown("0")).toBe("0.");
+  expect(shown("-1234567.25", [3, ","], true)).toBe("-1,234,567.25");
+  expect(shown("1e+21")).toBe("1.e+21");
+  expect(shown("Cannot divide by zero.")).toBe("Cannot divide by zero.");
+  expect(shown("DEADBEEF1", [4, " "], true, false)).toBe("D EADB EEF1");
 });

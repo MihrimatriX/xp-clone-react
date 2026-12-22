@@ -26,7 +26,6 @@
   max-height: 100%;
   flex: none;
   image-rendering: auto;
-  box-shadow: 1px 1px 4px rgb(0 0 0 / 0.35);
 }
 .pv-empty {
   color: #808080;
@@ -39,8 +38,8 @@
   flex-wrap: wrap;
   gap: 1px;
   padding: 4px 6px;
-  border-top: 1px solid #c4cfe2;
-  background: linear-gradient(#f6f9ff, #dbe6f9);
+  border-top: 1px solid #aca899;
+  background: #ece9d8;
 }
 .picture-viewer .pv-tool {
   width: 28px;
@@ -53,11 +52,11 @@
   border-radius: 3px;
 }
 .picture-viewer .pv-tool:hover:not(:disabled) {
-  border-color: #8aa6d6;
-  --bg: linear-gradient(#fff, #e2ebfa);
+  border-color: #ceced1;
+  --bg: linear-gradient(#fff, #f3f2ea 80%, #dfddd0);
 }
 .picture-viewer .pv-tool:active:not(:disabled) {
-  --bg: #c9d8f3;
+  --bg: #e0dfd3;
 }
 .picture-viewer .pv-tool:disabled {
   opacity: 0.4;
@@ -66,11 +65,8 @@
   width: 1px;
   height: 20px;
   margin: 0 4px;
-  background: #a8b8d8;
-}
-.pv-zoom {
-  margin-left: 8px;
-  color: #444;
+  background: #aca899;
+  box-shadow: 1px 0 #fff;
 }
 .pv-slideshow {
   position: fixed;
@@ -84,17 +80,42 @@
 .pv-slideshow img {
   max-width: 100vw;
   max-height: 100vh;
-  animation: pv-fade 0.6s ease;
 }
-.pv-hint {
+.pv-slideshow.awake {
+  cursor: default;
+}
+/* The controls sit in the top right corner until the mouse has rested for a while. */
+.pv-bar {
   position: absolute;
-  right: 12px;
-  bottom: 10px;
-  color: #666;
-  font-size: 11px;
+  top: 0;
+  right: 0;
+  display: flex;
+  gap: 1px;
+  padding: 3px;
+  background: #ece9d8;
+  border: 1px solid;
+  border-color: #fff #716f64 #716f64 #fff;
 }
-@keyframes pv-fade {
-  from {
-    opacity: 0;
-  }
+.pv-bar button {
+  width: 28px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  color: #1c4fb8;
+}
+.pv-bar button:last-child {
+  color: #c62b12;
+}
+.pv-bar svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+.pv-bar button:hover {
+  --bg: #fff;
+  --shadow: inset 0 0 0 1px #aca899;
+}
+.pv-bar button.on {
+  --bg: #fff;
+  --shadow: inset 1px 1px #aca899;
 }

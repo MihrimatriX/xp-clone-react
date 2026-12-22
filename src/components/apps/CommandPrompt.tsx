@@ -3,13 +3,17 @@ import { run, runOrComplain } from "../../lib/files";
 import { pathOf, useFs } from "../../store/fs";
 import { useWindows } from "../../store/windows";
 import type { AppProps } from "../../lib/registry";
-import { BANNER, HOME_DIR, exec } from "../../lib/cmd";
+import { useTitle } from "../shell/Window";
+import { BANNER, CONSOLE_COLORS, HOME_DIR, exec } from "../../lib/cmd";
 import "../../styles/command-prompt.css";
 
 export default function CommandPrompt({ win }: AppProps) {
   const [lines, setLines] = useState(BANNER);
   const [cwd, setCwd] = useState(HOME_DIR);
   const [input, setInput] = useState("");
+  const [color, setColor] = useState("07");
+  const [title, setTitle] = useState("Command Prompt");
+  useTitle(win.id, title);
   const [caret, setCaret] = useState(0);
   const [history, setHistory] = useState<{ list: string[]; at: number }>({ list: [], at: 0 });
   const field = useRef<HTMLInputElement>(null),
@@ -28,6 +32,9 @@ export default function CommandPrompt({ win }: AppProps) {
     if (!input.trim()) return setLines((l) => [...l, echo]);
     const r = exec(input, cwd);
     if (r.exit) return useWindows.getState().close(win.id);
+    if (r.power) return useWindows.getState().setPhase(r.power);
+    if (r.color) setColor(r.color);
+    if (r.title !== undefined) setTitle(r.title || "Command Prompt");
     if (r.start !== undefined) void (r.start ? runOrComplain(r.start) : useWindows.getState().open("cmd"));
     // Like XP, program and file names (notepad, readme.txt) run straight from the prompt.
     const ran = r.tryRun !== undefined && run(r.tryRun.replace(/\.exe$/i, ""));
@@ -48,6 +55,10 @@ export default function CommandPrompt({ win }: AppProps) {
     <div
       ref={box}
       className="cmd"
+      style={{
+        background: CONSOLE_COLORS[parseInt(color[0]!, 16)],
+        color: CONSOLE_COLORS[parseInt(color[1]!, 16)],
+      }}
       onMouseUp={() => {
         if (!getSelection()?.toString()) field.current?.focus();
       }}

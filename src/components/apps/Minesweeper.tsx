@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { aboutBox } from "../shell/AboutBox";
 import type { MenuItem } from "../shell/ContextMenu";
 import { MenuBar } from "../shell/MenuBar";
 import { formBox, msgBox } from "../shell/MessageBox";
@@ -160,7 +161,7 @@ export default function Minesweeper({ win }: AppProps) {
     Help: [
       {
         label: "About Minesweeper",
-        onClick: () => msgBox("Minesweeper\nPart of the XP Desktop clone.", { title: "About Minesweeper" }),
+        onClick: () => aboutBox("Minesweeper", "mine"),
       },
     ],
   };

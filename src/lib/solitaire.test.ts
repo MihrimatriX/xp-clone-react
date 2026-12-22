@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
 import {
   autoStep,
-  canAutoFinish,
   canDrop,
+  canRecycle,
   deal,
   drawCards,
   isWon,
@@ -10,6 +10,7 @@ import {
   pickUp,
   timeBonus,
   toFoundation,
+  vegasScore,
   type Card,
   type Game,
 } from "./solitaire";
@@ -99,13 +100,22 @@ test("scoring follows Windows' standard rules", () => {
   expect(timeBonus(100)).toBe(7000);
 });
 
-test("auto-finish plays a fully revealed game to a win", () => {
+test("sending cards home one step at a time plays a revealed game to a win", () => {
   let g = empty();
   // Each column holds one suit, king at the bottom: everything face up, nothing in the stock.
   g.tableau = [0, 1, 2, 3].map((s) => Array.from({ length: 13 }, (_, k) => c(13 - k, s as Card["suit"])));
   g.tableau.push([], [], []);
-  expect(canAutoFinish(g)).toBe(true);
+  expect(vegasScore(g)).toBe(-52);
   for (let n = autoStep(g); n; n = autoStep(g)) g = n;
   expect(isWon(g)).toBe(true);
   expect(g.score).toBe(520);
+  expect(vegasScore(g)).toBe(208);
+});
+
+test("Vegas rules limit how often the deck goes around", () => {
+  const g = empty();
+  expect(canRecycle(g, true)).toBe(false); // Draw One: a single pass
+  expect(canRecycle(g, false)).toBe(true);
+  expect(canRecycle({ ...g, draw: 3, passes: 1 }, true)).toBe(true);
+  expect(canRecycle({ ...g, draw: 3, passes: 2 }, true)).toBe(false);
 });

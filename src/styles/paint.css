@@ -43,42 +43,72 @@
   grid-column: span 2;
   height: 66px;
   margin-top: 4px;
-  padding: 3px;
+  padding: 2px;
   display: flex;
   flex-direction: column;
   justify-content: space-evenly;
   align-items: center;
 }
 .paint-options button {
-  width: 38px;
+  width: 40px;
   height: 12px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
   --shadow: none;
 }
 .paint-options button.on {
-  --bg: #316ac5;
+  --bg: #0a246a;
+  color: #fff;
 }
-.paint-options button i {
+.paint-options button i:not(.ico) {
   display: block;
-  background: #000;
+  background: currentColor;
 }
-.paint-options button.on i {
-  background: #fff;
+.paint-options:is(.brush, .airbrush) {
+  flex-flow: row wrap;
 }
-/* !important: beats .paint-options button i, which paints the size samples */
-.fill-mode {
-  width: 26px;
+.paint-options.brush button {
+  width: 14px;
+  height: 15px;
+}
+.paint-options.airbrush button {
+  width: 22px;
+  height: 26px;
+}
+.paint-options.airbrush button:last-child {
+  width: 30px;
+}
+.paint-options.eraser button {
+  width: 15px;
+  height: 14px;
+}
+.paint-options.opaque button {
+  height: 28px;
+}
+.paint-options.zoom button {
+  font-size: 10px;
+}
+.paint-options button .spray {
+  background: radial-gradient(currentColor 0.6px, transparent 0.9px) 0 0 / 3px 3px !important;
+  border-radius: 50%;
+}
+.paint-options button .fill-mode {
+  width: 30px;
   height: 9px;
   box-sizing: border-box;
-  border: 1px solid #000;
-  background: #808080 !important;
+  border: 1px solid;
+  background: #808080;
 }
-.fill-mode.m0 {
-  background: none !important;
+.paint-options button .fill-mode.m0 {
+  background: none;
 }
-.fill-mode.m2 {
+.paint-options button .fill-mode.m2 {
   border: 0;
+  background: #808080;
 }
 .paint-area {
+  position: relative;
   flex: 1;
   min-width: 0;
   padding: 3px;
@@ -87,15 +117,121 @@
 }
 .paint-sheet {
   position: relative;
-  box-shadow: 1px 1px 0 #404040;
+  margin: 3px 8px 8px 3px;
 }
 .paint-sheet canvas {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
   image-rendering: pixelated;
 }
-.paint-overlay {
+.paint-overlay,
+.paint-grid,
+.paint-stretch,
+.paint-selection {
   pointer-events: none;
+}
+.paint-grid {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(90deg, #808080 1px, transparent 1px), linear-gradient(#808080 1px, transparent 1px);
+}
+.paint-stretch {
+  position: absolute;
+  top: 0;
+  left: 0;
+  outline: 1px dotted #000;
+}
+/* Black and white dashes, so the frame shows on any picture. */
+.paint-selection {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px dashed #000;
+  outline: 1px dashed rgb(255 255 255 / 0.6);
+  outline-offset: -1px;
+}
+.paint-selection i,
+.paint-handle {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  background: #0a246a;
+  pointer-events: auto;
+  touch-action: none;
+}
+/* A 3-pixel grip is what XP draws; the area that takes the mouse is a little larger. */
+.paint-selection i::after,
+.paint-handle.active::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+}
+.paint-handle:not(.active) {
+  background: #fff;
+  outline: 1px solid #0a246a;
+  outline-offset: -1px;
+  pointer-events: none;
+}
+.paint-text {
+  position: absolute;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 1px;
+  border: 1px dashed #000;
+  border-radius: 0;
+  outline: none;
+  overflow: hidden;
+  resize: none;
+  user-select: text;
+}
+.paint-fonts {
+  position: absolute;
+  top: 6px;
+  left: 60px;
+  padding: 2px;
+  display: grid;
+  grid-template-columns: 130px 46px repeat(3, 23px);
+  gap: 2px;
+  background: #ece9d8;
+  border: 1px solid;
+  border-color: #fff #716f64 #716f64 #fff;
+  box-shadow: 0 0 0 1px #aca899;
+}
+.paint-fonts header {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  padding: 1px 2px 1px 4px;
+  color: #fff;
+  font-weight: bold;
+  background: linear-gradient(#0997ff, #0053ee 20%, #06f 85%, #003bda);
+}
+.paint-fonts header button {
+  width: 13px;
+  text-align: center;
+  line-height: 11px;
+  color: #fff;
+}
+.paint-fonts > button {
+  display: grid;
+  place-items: center;
+}
+.paint-fonts > button.on {
+  --bg: #fff;
+  --shadow: inset 1px 1px #808080, inset -1px -1px #fff;
+}
+.paint-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  overflow: hidden;
+  background: #fff;
+  outline: none;
+}
+.paint-viewer img {
+  display: block;
 }
 .paint-colors {
   flex: none;
@@ -124,6 +260,7 @@
   top: 4px;
 }
 .paint-palette {
+  align-self: flex-start;
   display: grid;
   grid-template-columns: repeat(14, 15px);
   grid-template-rows: 15px 15px;
@@ -132,7 +269,36 @@
 .paint-palette i {
   box-shadow: inset 1px 1px #404040;
 }
-.paint .status-bar-field:last-child {
+.paint .status-bar-field:not(:first-child) {
   flex: none;
   width: 110px;
+}
+:is(.cursor-freeselect, .cursor-select, .cursor-line, .cursor-curve, .cursor-rect, .cursor-polygon) {
+  cursor: crosshair;
+}
+:is(.cursor-ellipse, .cursor-roundrect, .cursor-text, .cursor-brush, .cursor-eraser) {
+  cursor: crosshair;
+}
+.cursor-zoom {
+  cursor: zoom-in;
+}
+.cursor-pencil {
+  cursor:
+    url("../assets/icons/tool-pencil.svg") 2 14,
+    crosshair;
+}
+.cursor-airbrush {
+  cursor:
+    url("../assets/icons/tool-airbrush.svg") 2 2,
+    crosshair;
+}
+.cursor-fill {
+  cursor:
+    url("../assets/icons/tool-fill.svg") 2 13,
+    crosshair;
+}
+.cursor-pick {
+  cursor:
+    url("../assets/icons/tool-pick.svg") 1 15,
+    crosshair;
 }

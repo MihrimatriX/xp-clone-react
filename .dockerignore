@@ -1,9 +1,11 @@
-node_modules
-dist
-docs
-.claude
-*.log
-Dockerfile
-docker-compose.yml
+# Only what the Dockerfile copies.
+*
+!package.json
+!bun.lock
+!bunfig.toml
+!tsconfig.json
+!xp-css-fix.ts
+!src
+!public
 src/**/*.test.ts
 src/test-setup.ts

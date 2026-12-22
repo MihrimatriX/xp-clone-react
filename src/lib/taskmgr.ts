@@ -34,10 +34,26 @@ export function hash(s: string) {
 }
 
 /** Programs that run inside another process instead of their own .exe, as on XP. */
-const IMAGE: Record<string, string> = { display: "rundll32.exe", run: "", taskmgr: "taskmgr.exe" };
+const IMAGE: Record<string, string> = {
+  run: "",
+  oemsg: "", // a window of msimn.exe
+  msnmsgr: "", // Messenger also runs without a window; see `background`
+  msnchat: "",
+  folderopts: "",
+  fileprops: "",
+  explorer: "", // folder windows and Control Panel live in the shell's own explorer.exe
+  control: "",
+  imgview: "rundll32.exe",
+  wscui: "rundll32.exe",
+  nusrmgr: "mshta.exe",
+  helpctr: "helpctr.exe",
+  ...Object.fromEntries(
+    ["display", "sysdm", "timedate", "mmsys", "access", "appwiz"].map((id) => [id, "rundll32.exe"]),
+  ),
+};
 
-/** The Processes tab: system processes, then one per open window (shell dialogs like Run have none). */
-export function processes(wins: { id: string; appId: string }[], user: string): Proc[] {
+/** The Processes tab: system processes, programs without a window, then one per open window (shell dialogs like Run have none). */
+export function processes(wins: { id: string; appId: string }[], user: string, background: string[] = []): Proc[] {
   const sys = SYSTEM_PROCS.map(([image, owner, mem], i) => ({
     pid: i * 4 + (i ? 100 : 0),
     image,
@@ -50,7 +66,13 @@ export function processes(wins: { id: string; appId: string }[], user: string): 
     const h = hash(w.id);
     return [{ pid: 1000 + (h % 3000) * 4, image, user, mem: 2_000 + (h % 9_000), winId: w.id }];
   });
-  return [...sys, ...own];
+  const quiet = background.map((image) => ({
+    pid: 1002 + (hash(image) % 3000) * 4,
+    image,
+    user,
+    mem: 9_000 + (hash(image) % 6_000),
+  }));
+  return [...sys, ...quiet, ...own];
 }
 
 /** Next CPU reading: a busy-ish baseline that drifts, plus a bump for every open window. */

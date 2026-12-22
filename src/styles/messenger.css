@@ -1,0 +1,868 @@
+/* MSN Messenger 7.5: pale blue glass around white rounded panels. */
+.msn {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  color: #1c2c4c;
+  background: linear-gradient(#f4f9ff, #cfe1f7 90px, #bcd3f0);
+}
+.msn .menubar {
+  background: linear-gradient(#e9f2fd, #d6e5f8);
+}
+.ico.emo {
+  width: 19px;
+  height: 19px;
+  margin: 0 1px;
+  vertical-align: -5px;
+}
+.msn-picture {
+  flex: none;
+  display: inline-block;
+  overflow: hidden;
+  background: #fff;
+}
+.msn-picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ---------- Main window ---------- */
+.msn-me {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 8px 4px;
+}
+.msn-me > .flat {
+  flex: none;
+  padding: 3px;
+  border: 1px solid #7f9db9;
+  border-radius: 5px;
+  --bg: linear-gradient(#fff, #d5e4f7);
+}
+.msn-me .msn-picture {
+  display: block;
+}
+.msn-me > div {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+.msn-me input {
+  width: 100%;
+  box-sizing: border-box;
+}
+.msn-me .msn-name,
+.msn-me .msn-message {
+  max-width: 100%;
+  padding: 2px 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  border-radius: 3px;
+}
+.msn-me .msn-name {
+  position: relative;
+  padding-right: 16px;
+  font-size: 12px;
+}
+.msn-name > span {
+  margin-left: 5px;
+  color: #42587e;
+}
+.msn-name::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 1px);
+  right: 5px;
+  border: 3px solid transparent;
+  border-top-color: currentColor;
+}
+.msn-message {
+  color: #42587e;
+}
+.msn-me .msn-name:hover,
+.msn-me .msn-message:hover,
+.msn-links .flat:hover {
+  border-color: #8fb2de;
+  --bg: linear-gradient(#fff, #dbe9fb);
+}
+.msn-links {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 8px 4px;
+}
+.msn-links .flat {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 5px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+}
+.msn-links .flat:last-child {
+  margin-left: auto;
+}
+.msn-list {
+  flex: 1;
+  min-height: 0;
+  margin: 0 6px;
+  padding: 6px 4px;
+  overflow: hidden auto;
+  background: #fff;
+  border: 1px solid #8fb2de;
+  border-radius: 6px;
+}
+.msn-list h3 {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0 0 3px;
+  padding: 2px 4px;
+  color: #1c4a9c;
+  font:
+    bold 11px Tahoma,
+    sans-serif;
+}
+.msn-list h3::before {
+  content: "";
+  border: 4px solid transparent;
+  border-width: 5px 4px 0;
+  border-top-color: currentColor;
+}
+.msn-list h3.closed::before {
+  border-width: 4px 0 4px 5px;
+  border-color: transparent;
+  border-left-color: currentColor;
+}
+.msn-list section {
+  margin-bottom: 8px;
+}
+.msn-contact {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 21px;
+  padding: 0 4px 0 12px;
+  border-radius: 3px;
+}
+.msn-contact > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.msn-contact em {
+  color: #6c7890;
+}
+.msn-contact:hover {
+  background: #e6f0fc;
+}
+.msn-contact.on {
+  background: #c6dcf7;
+}
+.msn-search {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 8px;
+}
+.msn-search input {
+  flex: 1;
+  min-width: 0;
+}
+.msn-search button {
+  min-width: 60px;
+}
+
+/* ---------- Signing in ---------- */
+.msn-signin {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 250px;
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  overflow: auto;
+}
+.msn-hello {
+  flex: none;
+  width: 120px;
+  height: 120px;
+  margin: 0 auto 14px;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(#fff, #e2eefc);
+  border: 1px solid #8fb2de;
+  border-radius: 10px;
+}
+.msn-hello.signing .ico {
+  animation: msn-buddies 1.1s ease-in-out infinite;
+}
+@keyframes msn-buddies {
+  25% {
+    transform: rotate(-9deg) translateY(-5px);
+  }
+  75% {
+    transform: rotate(9deg) translateY(-5px);
+  }
+}
+.msn-signin input[type="text"],
+.msn-signin select {
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 5px;
+}
+.msn-signin > button {
+  align-self: center;
+  margin-top: 12px;
+}
+.msn-progress {
+  margin: 4px 0;
+  text-align: center;
+  font-weight: bold;
+}
+
+/* ---------- Conversation ---------- */
+.msn-chat {
+  container-type: size;
+}
+.msn-tools {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 8px;
+  background: linear-gradient(#f2f8ff, #b9d2f2 55%, #a4c4ec 56%, #c4daf5);
+  border-block: 1px solid #8fb2de;
+}
+.msn-tools > .ico {
+  margin-left: auto;
+}
+.msn .msn-tool {
+  min-width: 48px;
+  flex-direction: column;
+  gap: 0;
+}
+.msn-chat .tb:not(:disabled):hover {
+  border-color: #6c98d2;
+  --bg: linear-gradient(#fff, #d3e4fa);
+}
+.msn-chat .tb:not(:disabled):active,
+.msn-chat .tb.on {
+  border-color: #4a78b8;
+  --bg: #b6cff0;
+}
+.msn-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) auto;
+  gap: 0 8px;
+  padding: 6px 8px 0;
+}
+.msn-to {
+  grid-column: 1 / -1;
+  padding: 3px 8px 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.msn-to em {
+  margin-left: 8px;
+  color: #56688c;
+}
+.msn-page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #7f9db9;
+  border-radius: 7px 7px 0 0;
+}
+.msn-pattern {
+  position: absolute;
+  inset: 0;
+  background: var(--img) 0 0 / 44px;
+  opacity: 0.13;
+}
+.msn-notice {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 4px 8px;
+  background: #fffbdc;
+  border-bottom: 1px solid #d8cf9a;
+}
+.msn-log {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding: 6px 10px;
+  overflow: hidden auto;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.msn-log p {
+  margin: 0;
+}
+.msn-warning,
+.msn-said > span,
+.msn-event,
+.msn-failed {
+  color: #6c7890;
+}
+.msn-warning {
+  padding-bottom: 6px;
+}
+.msn-said {
+  margin-bottom: 3px;
+}
+.msn-said p,
+.msn-failed p {
+  padding: 1px 0 1px 14px;
+  white-space: pre-wrap;
+}
+.msn-log .msn-event {
+  margin: 5px 0;
+  padding: 4px 0;
+  border-block: 1px solid #c6d3e6;
+}
+.msn-failed {
+  margin: 4px 0;
+  color: #b01c1c;
+}
+.msn-log .old {
+  opacity: 0.6;
+}
+.msn-side {
+  display: flex;
+  flex-direction: column;
+}
+.msn-mine {
+  justify-content: flex-end;
+}
+.msn-frame {
+  padding: 4px;
+  border: 1px solid #7f9db9;
+  border-radius: 6px;
+  background: linear-gradient(#fff, #d5e4f7);
+  --bg: linear-gradient(#fff, #d5e4f7);
+}
+.msn-frame .msn-picture {
+  display: block;
+}
+.msn-write {
+  background: #fff;
+  border: 1px solid #7f9db9;
+  border-top: 0;
+  border-radius: 0 0 7px 7px;
+}
+.msn-format {
+  display: flex;
+  gap: 1px;
+  padding: 2px 6px;
+  background: linear-gradient(#eef5fe, #c9ddf6);
+  border-bottom: 1px solid #a9c3e6;
+}
+.msn-write form {
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+}
+.msn-write textarea {
+  flex: 1;
+  min-width: 0;
+  height: 62px;
+  min-height: 0;
+  box-sizing: border-box;
+  padding: 2px;
+  border: 0;
+  resize: none;
+}
+.msn-write textarea:disabled {
+  background: #f2f4f8;
+}
+.msn-write form button {
+  min-width: 58px;
+  height: 44px;
+}
+.msn-status {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 21px;
+  padding: 0 12px;
+  overflow: hidden;
+  white-space: nowrap;
+  color: #42587e;
+}
+
+/* The panels above the format bar: emoticons, winks, backgrounds */
+.msn-popup {
+  position: relative;
+  display: flex;
+}
+.msn-popup .drop-arrow {
+  margin-top: 2px;
+  border: 3px solid transparent;
+  border-top-color: #1c2c4c;
+}
+.msn-panel {
+  position: absolute;
+  bottom: calc(100% + 3px);
+  left: -24px;
+  z-index: 5;
+  padding: 5px;
+  background: #fff;
+  border: 1px solid #6c8ebf;
+  box-shadow: 2px 2px 4px rgb(0 0 0 / 0.35);
+}
+.msn-panel p {
+  margin: 4px 2px 0;
+  padding-top: 4px;
+  border-top: 1px solid #c6d3e6;
+  white-space: pre;
+}
+.msn-emoticons {
+  display: grid;
+  grid-template-columns: repeat(10, 26px);
+}
+.msn-emoticons .flat {
+  display: grid;
+  place-items: center;
+  height: 25px;
+  border: 1px solid transparent;
+}
+.msn-choices {
+  display: grid;
+  grid-template-columns: repeat(4, 68px);
+  gap: 2px;
+}
+.msn-choices .flat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 2px;
+  border: 1px solid transparent;
+}
+.msn-choices .on,
+.msn-panel .flat:hover {
+  border-color: #6c98d2;
+  --bg: #dbe9fb;
+}
+.msn-none {
+  width: 30px;
+  height: 30px;
+  border: 1px solid #a9b8d0;
+  background: linear-gradient(to top right, #fff 48%, #d03a3a 48% 52%, #fff 52%);
+}
+
+/* Winks play over the conversation */
+.msn-wink {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  pointer-events: none;
+  animation: msn-wink-end 3.2s linear forwards;
+}
+.msn-wink > .ico:last-child {
+  animation: msn-wink 3.2s ease-in-out forwards;
+}
+.msn-wink > .ico:not(:last-child) {
+  position: absolute;
+  top: -40px;
+  width: 32px;
+  height: 32px;
+  animation: msn-fall 1.9s ease-in infinite;
+}
+@keyframes msn-wink-end {
+  85% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes msn-wink {
+  from {
+    transform: scale(0);
+  }
+  15% {
+    transform: scale(1.25) rotate(-8deg);
+  }
+  30% {
+    transform: scale(0.95) rotate(7deg);
+  }
+  50% {
+    transform: scale(1.2) rotate(-6deg);
+  }
+  70% {
+    transform: scale(1) rotate(5deg);
+  }
+  to {
+    transform: scale(1.5);
+  }
+}
+@keyframes msn-fall {
+  to {
+    transform: translateY(520px) rotate(280deg);
+  }
+}
+
+/* Tic-Tac-Toe */
+.msn-game {
+  width: 104px;
+  background: #fff;
+  border: 1px solid #7f9db9;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.msn-game header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 3px 4px 3px 7px;
+  font-weight: bold;
+  background: linear-gradient(#eef5fe, #c9ddf6);
+}
+.msn-game header .flat,
+.msn-toast header .flat {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
+}
+.msn-game header .flat::after,
+.msn-toast header .flat::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  background: currentColor;
+  clip-path: polygon(
+    20% 0,
+    50% 32%,
+    80% 0,
+    100% 20%,
+    68% 50%,
+    100% 80%,
+    80% 100%,
+    50% 68%,
+    20% 100%,
+    0 80%,
+    32% 50%,
+    0 20%
+  );
+}
+.msn-game > div {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  margin: 5px;
+  background: #6c8ebf;
+}
+.msn-game > div .flat {
+  height: 29px;
+  text-align: center;
+  text-transform: uppercase;
+  color: #d0202c;
+  font:
+    bold 21px/29px "Comic Sans MS",
+    Tahoma,
+    sans-serif;
+  --bg: #fff;
+}
+.msn-game > div .o {
+  color: #1c5cc8;
+}
+.msn-game > div .won {
+  --bg: #ffeb9a;
+}
+.msn-game p {
+  margin: 0;
+  padding: 0 5px;
+  min-height: 26px;
+}
+.msn-game footer {
+  display: flex;
+  justify-content: space-between;
+  padding: 3px 6px 5px;
+}
+.msn-game footer .flat {
+  color: #1c4a9c;
+  text-decoration: underline;
+}
+
+/* A narrow or low window gives its room to the words. */
+@container (width < 430px) {
+  .msn-tools > .ico,
+  .msn-to span {
+    display: none;
+  }
+  .msn .msn-tool {
+    min-width: 40px;
+    font-size: 10px;
+  }
+  .msn-body {
+    gap: 0;
+  }
+  .msn-side:not(:has(.msn-game)) {
+    display: none;
+  }
+  .msn-side:has(.msn-game) {
+    position: absolute;
+    right: 14px;
+    z-index: 3;
+    grid-area: 2 / 1;
+    box-shadow: 1px 2px 5px rgb(0 0 0 / 0.35);
+  }
+  .msn-page,
+  .msn-write {
+    grid-column: 1 / -1;
+  }
+  .msn-popup {
+    position: static;
+  }
+  .msn-format {
+    position: relative;
+  }
+  .msn-panel {
+    left: 4px;
+  }
+}
+@container (height < 400px) {
+  .msn-side:has(.msn-game) {
+    grid-area: 2 / 2 / 4;
+  }
+  .msn-game p {
+    min-height: 0;
+  }
+  .msn .msn-tool span,
+  .msn-mine {
+    display: none;
+  }
+  .msn .msn-tool .ico {
+    width: 20px !important;
+    height: 20px !important;
+  }
+  .msn-write textarea {
+    height: 40px;
+  }
+  .msn-write form button {
+    height: 28px;
+  }
+}
+
+/* ---------- Dialogs ---------- */
+.msn-pick {
+  height: 130px;
+}
+.msn-picture-box {
+  width: 380px;
+  max-width: 100vw;
+  box-sizing: border-box;
+}
+.msn-pictures {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.msn-pictures > div {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 56px);
+  gap: 2px;
+  max-height: 180px;
+  padding: 4px;
+  overflow: auto;
+  background: #fff;
+  border: 1px solid #7f9db9;
+}
+.msn-pictures .flat {
+  display: grid;
+  padding: 3px;
+  border: 1px solid transparent;
+}
+.msn-pictures .flat.on {
+  border-color: var(--select);
+  --bg: #c6dcf7;
+}
+.msn-pictures > .msn-picture {
+  border: 1px solid #7f9db9;
+}
+.msn-options-box {
+  width: 470px;
+  max-width: 100vw;
+  box-sizing: border-box;
+}
+.msn-options {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  gap: 14px;
+  height: 230px;
+}
+.msn-options h3 {
+  margin: 0 0 6px;
+  padding-bottom: 2px;
+  font:
+    bold 11px Tahoma,
+    sans-serif;
+  border-bottom: 1px solid #aca899;
+}
+.msn-options h3:not(:first-child),
+.msn-options > div p {
+  margin-top: 14px;
+}
+.msn-options .list-box .list-box,
+.msn-options > div .list-box {
+  height: 110px;
+  margin-top: 6px;
+}
+.msn-options .wide-field {
+  display: flex !important;
+}
+.msn-about {
+  width: 330px;
+  max-width: 100vw;
+  box-sizing: border-box;
+}
+.msn-about header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 3px;
+  padding: 14px 18px;
+  color: #1c4a9c;
+  font-size: 21px;
+  background: linear-gradient(#fff, #c6dcf7);
+}
+.msn-about header b {
+  font-weight: normal;
+}
+.msn-about sup {
+  font-size: 9px;
+}
+.msn-about header + div {
+  padding: 4px 18px;
+}
+
+/* ---------- Taskbar ---------- */
+.msn-tray.signing .ico {
+  animation: msn-blink 0.7s steps(1) infinite;
+}
+@keyframes msn-blink {
+  50% {
+    filter: grayscale(1) opacity(0.45);
+  }
+}
+.msn-toasts {
+  position: absolute;
+  right: 0;
+  bottom: var(--taskbar);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  width: 186px;
+  overflow: hidden;
+  pointer-events: none;
+}
+body:has(.balloon) .msn-toasts {
+  bottom: calc(var(--taskbar) + 108px);
+}
+.msn-toast {
+  height: 116px;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  pointer-events: auto;
+  color: #1c2c4c;
+  background: linear-gradient(#fff, #d9e8fb 40%, #b4cef0);
+  border: 1px solid #4a78b8;
+  box-shadow: inset 0 0 0 1px #fff;
+  animation: msn-toast 6s linear both;
+}
+@keyframes msn-toast {
+  from,
+  to {
+    transform: translateY(100%);
+  }
+  7%,
+  94% {
+    transform: none;
+  }
+}
+.msn-toast header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 5px 3px;
+  color: #1c4a9c;
+  font-weight: bold;
+}
+.msn-toast header .flat {
+  margin-left: auto;
+}
+.msn-toast header .flat:hover {
+  --bg: #fff;
+  --shadow: 0 0 0 1px #8fb2de;
+}
+.msn-toast > div {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+}
+.msn-toast .msn-picture {
+  border: 1px solid #7f9db9;
+}
+.msn-toast p {
+  min-width: 0;
+  max-height: 62px;
+  margin: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.msn-toast b,
+.msn-toast p span {
+  display: block;
+}
+.msn-toast p span {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.msn-toast footer {
+  padding: 0 8px 5px;
+  text-align: right;
+}
+.msn-toast footer .flat:hover {
+  color: #1c4a9c;
+  text-decoration: underline;
+}

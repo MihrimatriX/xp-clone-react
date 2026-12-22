@@ -59,3 +59,92 @@
 .calc button.red {
   color: #f00;
 }
+/* ---------- Scientific ---------- */
+.calc button.purple {
+  color: #800080;
+}
+.calc button:disabled {
+  color: #aca899;
+}
+.calc-modes,
+.calc-keys {
+  display: flex;
+  gap: 8px;
+}
+
+.calc fieldset {
+  background: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+  padding: 5px 10px;
+}
+.calc fieldset .field-row {
+  gap: 6px;
+  margin: 0;
+}
+.calc-modes fieldset:last-child {
+  flex: 1;
+}
+.scientific .calc-keys {
+  gap: 14px;
+}
+.scientific .calc-grid {
+  grid-template-columns: repeat(3, 36px);
+}
+.scientific .calc-grid:first-child {
+  grid-template-columns: 36px;
+}
+.scientific .calc-grid:last-child {
+  grid-template-columns: repeat(7, 36px);
+}
+.scientific .calc-grid button:nth-child(n) {
+  width: 36px;
+}
+.scientific .calc-mem {
+  margin-right: 0;
+  height: 27px;
+}
+.scientific .calc-mem + button {
+  margin-left: 8px;
+}
+.msgbox.calc-stats {
+  min-width: 0;
+  width: 196px;
+}
+.calc-stats ul {
+  height: 84px;
+  margin: 10px 10px 8px;
+  padding: 1px;
+  overflow: auto;
+  list-style: none;
+  background: #fff;
+  border: 1px solid #7f9db9;
+}
+.calc-stats li {
+  padding: 1px 4px;
+}
+.calc-stats li.highlighted {
+  color: #fff;
+  background: var(--select);
+}
+.calc-stat-buttons {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  margin: 0 10px;
+}
+.calc-stat-buttons button {
+  min-width: 0;
+  padding: 0;
+}
+.calc-stats p {
+  margin: 8px 10px 10px;
+}
+/* The Scientific view is wider than a phone. */
+@media (max-width: 520px) {
+  .scientific .calc-body {
+    zoom: 0.72;
+  }
+}

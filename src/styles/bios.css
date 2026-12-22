@@ -1,0 +1,151 @@
+/* The text screen before Windows: 80 columns, 25 rows, the font of the video card. VT323 is free (SIL Open Font License). */
+@font-face {
+  font-family: "VT323";
+  font-display: block;
+  src: url("@fontsource/vt323/files/vt323-latin-400-normal.woff2") format("woff2");
+}
+.bios {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  padding: 0.3em 0.4em;
+  overflow: hidden;
+  color: #a8a8a8;
+  background: #000;
+  cursor: none;
+  /* A character is 0.4em wide, so 80 of them take 32em. Phones get fewer columns instead of tiny letters. */
+  font:
+    max(15px, min(100vw / 33, 100vh / 26, 40px)) / 1 "VT323",
+    "Lucida Console",
+    monospace;
+}
+.bios p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.bios br {
+  line-height: 0.6;
+}
+.bios img {
+  float: right;
+  width: 8.5em;
+  margin: 0 0 0.3em 0.5em;
+  image-rendering: pixelated;
+}
+.bios > footer {
+  position: absolute;
+  inset: auto 0.4em 0.3em;
+}
+.bios .flat {
+  color: #fff;
+  cursor: pointer;
+}
+.bios-title {
+  text-align: center;
+}
+.bios-table {
+  margin: 0.4em 0 0.6em;
+  border: 0.18em double #a8a8a8;
+}
+.bios-table h2 {
+  margin: 0;
+  font: inherit;
+  text-align: center;
+  color: #fff;
+  border-bottom: 1px solid #a8a8a8;
+}
+.bios-table dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14em), 1fr));
+  gap: 0 0.8em;
+  margin: 0;
+  padding: 0.3em 0.5em;
+}
+.bios-table dl > div {
+  display: grid;
+  grid-template-columns: 7em 1fr;
+}
+.bios-table dd {
+  margin: 0;
+  color: #fff;
+}
+
+/* CMOS Setup Utility */
+.bios-setup {
+  display: flex;
+  flex-direction: column;
+  padding: 0.5em;
+  color: #fff;
+  background: #0000a8;
+  cursor: default;
+}
+.bios-setup h1 {
+  margin: 0 0 0.3em;
+  font: inherit;
+  text-align: center;
+}
+.bios-setup ul {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0.6em;
+  overflow: auto;
+  list-style: none;
+  white-space: pre;
+  border: 0.18em double #fff;
+}
+.bios-setup li {
+  color: #ffff55;
+}
+.bios-setup li.on {
+  color: #fff;
+  background: #a80000;
+}
+.bios-menu {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13em), 1fr));
+  gap: 0.7em;
+  align-content: start;
+}
+@media (min-width: 640px) {
+  .bios-menu {
+    grid-auto-flow: column;
+    grid-template: repeat(4, auto) / 1fr 1fr;
+  }
+}
+.bios-page li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1em;
+  padding: 0.12em 0.3em;
+}
+.bios-page span {
+  width: 13em;
+  color: #fff;
+}
+.bios-page b {
+  font-weight: normal;
+}
+.bios-page .fixed {
+  color: #a8a8a8;
+}
+.bios-setup > footer {
+  position: static;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 2em;
+  margin-top: 0.4em;
+}
+.bios-setup > footer .flat {
+  color: #fff;
+}
+.bios-ask {
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  translate: -50% -50%;
+  padding: 0.7em 1em;
+  white-space: nowrap;
+  background: #a80000;
+  border: 0.18em double #fff;
+}
