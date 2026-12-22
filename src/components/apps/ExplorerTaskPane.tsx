@@ -1,13 +1,16 @@
 import { useState, type ReactNode } from "react";
 import { Icon, cls } from "../../lib/ui";
+import "../../styles/explorer.css";
 
-interface Task {
+export interface Task {
   label: string;
   icon: string;
   onClick: () => void;
 }
 export interface Section {
   title: string;
+  icon?: string; // the picture beside a special box's title
+  special?: boolean; // the dark blue box on top: System Tasks, Picture Tasks, Control Panel, …
   tasks?: Task[];
   body?: ReactNode;
 }
@@ -22,8 +25,9 @@ export function TaskPane({ sections }: { sections: Section[] }) {
         .map((s) => {
           const shut = closed.includes(s.title);
           return (
-            <section key={s.title} className="task-box">
+            <section key={s.title} className={cls("task-box", s.special && "special")}>
               <header onClick={() => setClosed(shut ? closed.filter((t) => t !== s.title) : [...closed, s.title])}>
+                {s.icon && <Icon name={s.icon} size={32} />}
                 {s.title}
                 <span className={cls("chevron", shut && "down")} />
               </header>

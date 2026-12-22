@@ -13,6 +13,9 @@ const STYLES = new Set([
   "text-decoration",
   "text-decoration-line",
   "text-align",
+  "text-indent",
+  "margin-left",
+  "margin-right",
 ]);
 
 /** Keeps only the formatting properties WordPad itself writes; drops url(), expressions and the rest. */
@@ -33,6 +36,35 @@ export const textToHtml = (text: string) =>
     .split("\n")
     .map((l) => `<div>${l.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;") || "<br>"}</div>`)
     .join("");
+
+/** The selection as offsets into the page's text, and back: what Find and Replace work with. */
+export function selectedOffsets(root: HTMLElement): [from: number, to: number] {
+  const s = getSelection();
+  if (!s?.rangeCount || !root.contains(s.anchorNode)) return [0, 0];
+  const r = s.getRangeAt(0),
+    before = document.createRange();
+  before.setStart(root, 0);
+  before.setEnd(r.startContainer, r.startOffset);
+  const from = before.toString().length;
+  return [from, from + r.toString().length];
+}
+export function selectOffsets(root: HTMLElement, from: number, to: number) {
+  const range = document.createRange(),
+    texts = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  let at = 0;
+  for (let n = texts.nextNode(); n; n = texts.nextNode()) {
+    const end = at + (n.nodeValue?.length ?? 0);
+    if (from >= at && from < end) range.setStart(n, from - at);
+    if (to > at && to <= end) {
+      range.setEnd(n, to - at);
+      break;
+    }
+    at = end;
+  }
+  getSelection()?.removeAllRanges();
+  getSelection()?.addRange(range);
+  range.startContainer.parentElement?.scrollIntoView({ block: "nearest" });
+}
 
 /** Parses `html` with the browser and rebuilds it from allowed tags and attributes only. */
 export function sanitize(html: string, doc: Document = new DOMParser().parseFromString("", "text/html")) {

@@ -5,6 +5,7 @@ import { useWindows, type Phase } from "../../store/windows";
 import { play, unlockAudio, type Sound } from "../../lib/sound";
 import { Icon, cls } from "../../lib/ui";
 import flag from "../../assets/icons/start.svg";
+import { Bios } from "./Bios";
 
 type EndDialog = "logoff" | "shutdown" | null;
 const useEndDialog = create<{ dialog: EndDialog }>(() => ({ dialog: null }));
@@ -15,7 +16,7 @@ const go = (phase: Phase) => useWindows.getState().setPhase(phase);
 let freshBoot = false; // the first logon after a boot plays the startup sound, later ones the logon sound
 
 /** The boot-screen wordmark, laid out in the pixel coordinates of a reference boot screenshot; textLength pins each word's width whatever font is installed. */
-const Logo = ({ edition }: { edition?: string }) => {
+export const Logo = ({ edition }: { edition?: string }) => {
   const [w, h] = [254, edition ? 180 : 154];
   return (
     <svg
@@ -33,7 +34,7 @@ const Logo = ({ edition }: { edition?: string }) => {
         <text x={257} y={134} fontSize={8}>
           ®
         </text>
-        <text x={379} y={137} fontSize={7}>
+        <text x={399} y={140} fontSize={7}>
           ™
         </text>
         <text x={187.5} y={183.75} fontSize={49} fontWeight="bold" textLength={200} lengthAdjust="spacingAndGlyphs">
@@ -71,6 +72,14 @@ function Boot() {
       <div className="boot-bar">
         <i />
       </div>
+      <p className="boot-copyright">
+        Copyright © 1985-2001
+        <br />
+        Microsoft Corporation
+      </p>
+      <p className="boot-maker">
+        Microsoft<sup>®</sup>
+      </p>
     </div>
   );
 }
@@ -93,7 +102,9 @@ function Welcome({ left, right, footer }: { left?: ReactNode; right?: ReactNode;
 }
 
 function Login() {
-  const userName = useSettings((s) => s.userName);
+  const userName = useSettings((s) => s.userName),
+    userIcon = useSettings((s) => s.userIcon);
+  const running = useWindows((s) => s.wins.length); // Switch User leaves them open
   const [loading, setLoading] = useState(false);
   const logon = () => {
     if (loading) return;
@@ -115,10 +126,18 @@ function Login() {
       }
       right={
         <button className={cls("user-tile flat", loading && "loading")} onClick={logon}>
-          <Icon name="user" size={48} />
+          <Icon name={userIcon} size={48} />
           <span>
-            <b>{userName}</b>
-            {loading && <small>Loading your personal settings...</small>}
+            {userName}
+            {loading ? (
+              <small>Loading your personal settings...</small>
+            ) : (
+              running > 0 && (
+                <small>
+                  {running} program{running > 1 && "s"} running
+                </small>
+              )
+            )}
           </span>
         </button>
       }
@@ -139,35 +158,49 @@ function Login() {
   );
 }
 
-const LEAVING: Partial<Record<Phase, [text: string, next: Phase, sound: Sound]>> = {
-  logoff: ["logging off...", "login", "logoff"],
-  shutdown: ["Windows is shutting down...", "off", "shutdown"],
-  restart: ["Windows is shutting down...", "boot", "shutdown"],
+// Log Off and Turn Off walk through the same messages; only where they end differs.
+const LEAVING: Partial<Record<Phase, { steps: string[]; next: Phase; sound: Sound }>> = {
+  logoff: { steps: ["Logging off...", "Saving your settings..."], next: "login", sound: "logoff" },
+  shutdown: {
+    steps: ["Logging off...", "Saving your settings...", "Windows is shutting down..."],
+    next: "off",
+    sound: "shutdown",
+  },
+  restart: {
+    steps: ["Logging off...", "Saving your settings...", "Windows is shutting down..."],
+    next: "bios",
+    sound: "shutdown",
+  },
 };
+const STEP_MS = 1100;
 function Leaving({ phase }: { phase: Phase }) {
-  const [text, next, sound] = LEAVING[phase]!;
+  const { steps, next, sound } = LEAVING[phase]!;
+  const [step, setStep] = useState(0);
   useEffect(() => {
     play(sound);
+    const t = setInterval(() => setStep((s) => s + 1), STEP_MS);
+    return () => clearInterval(t);
   }, [sound]);
-  useTimeout(() => go(next), 2600);
-  return <Welcome left={<Logo />} right={<p className="leaving">{text}</p>} />;
+  useTimeout(() => go(next), steps.length * STEP_MS);
+  return <Welcome left={<Logo />} right={<p className="leaving">{steps[Math.min(step, steps.length - 1)]}</p>} />;
 }
 
-/** Black screen for Turn Off and Stand By; any click or key brings the machine back. */
+/** Black screen for Turn Off and Stand By; any click or key is the power button. */
 function Dark({ standby }: { standby: boolean }) {
   useEffect(() => {
-    const wake = () => go(standby ? "desktop" : "boot");
+    const wake = () => go(standby ? "desktop" : "bios");
     addEventListener("keydown", wake);
     return () => removeEventListener("keydown", wake);
   }, [standby]);
   return (
-    <div className="dark" onClick={() => go(standby ? "desktop" : "boot")}>
-      {!standby && <span>Click anywhere to turn on the computer.</span>}
+    <div className="dark" onClick={() => go(standby ? "desktop" : "bios")}>
+      {!standby && <span>It is now safe to turn off your computer.</span>}
     </div>
   );
 }
 
 export function SessionScreen({ phase }: { phase: Phase }) {
+  if (phase === "bios") return <Bios done={() => go("boot")} />;
   if (phase === "boot") return <Boot />;
   if (phase === "login") return <Login />;
   if (phase === "standby" || phase === "off") return <Dark standby={phase === "standby"} />;
@@ -176,12 +209,18 @@ export function SessionScreen({ phase }: { phase: Phase }) {
 
 export function EndDialogHost() {
   const dialog = useEndDialog((s) => s.dialog);
+  const [shift, setShift] = useState(false); // XP's hidden option: holding Shift turns Stand By into Hibernate
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.key === "Escape") openEndDialog(null);
+      setShift(e.shiftKey);
     };
     addEventListener("keydown", key);
-    return () => removeEventListener("keydown", key);
+    addEventListener("keyup", key);
+    return () => {
+      removeEventListener("keydown", key);
+      removeEventListener("keyup", key);
+    };
   }, []);
   if (!dialog) return null;
   const end = (phase: Phase, keepWindows = false) => {
@@ -196,7 +235,7 @@ export function EndDialogHost() {
           ["Log Off", "logoff", () => end("logoff")],
         ]
       : [
-          ["Stand By", "standby", () => end("standby", true)],
+          [shift ? "Hibernate" : "Stand By", "standby", () => end("standby", true)],
           ["Turn Off", "shutdown", () => end("shutdown")],
           ["Restart", "restart", () => end("restart")],
         ];

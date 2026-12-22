@@ -1,4 +1,8 @@
-/* Only what xp.css doesn't cover: the desktop shell. */
+/* xp.css, and below it only what it doesn't cover: the desktop shell. */
+/* From weakest to strongest: xp.css, the bare buttons below, then every unlayered rule. Said here, in one place, so
+   it doesn't depend on the order in which the dev server and the build link the stylesheets. */
+@layer xp-css, bare;
+@import "xp.css/dist/XP.css" layer(xp-css);
 html,
 body,
 #root {
@@ -29,15 +33,25 @@ body {
   --select: #316ac5;
   --taskbar: 30px;
 }
-/* xp.css restyles every <button> on hover, focus and press. Custom-drawn buttons draw from --bg/--shadow instead;
-   the :root prefix lifts this rule above xp.css's button:not(:disabled):hover. */
-.flat,
-.start-button,
-.task,
-.start-menu > footer button {
-  all: unset;
-  box-sizing: border-box;
-  cursor: default;
+/* xp.css restyles every <button> on hover, focus and press. Custom-drawn buttons draw from --bg/--shadow instead. */
+@layer bare {
+  .flat,
+  .start-button,
+  .task,
+  .start-menu > footer button {
+    all: unset;
+    box-sizing: border-box;
+    cursor: default;
+  }
+}
+/* One arrow at each end of a scroll bar: Chrome can also draw a second pair, and xp.css doesn't turn it off. */
+::-webkit-scrollbar-button:start:increment,
+::-webkit-scrollbar-button:end:decrement {
+  display: none;
+}
+/* XP marks the focused field with a caret, not with a ring. */
+:is(input, textarea, select):focus {
+  outline: none;
 }
 .flat:disabled,
 .tb:disabled {
@@ -54,7 +68,8 @@ body {
     .task-link,
     .start-menu footer button,
     .tray-chevron,
-    .addressbar button
+    .addressbar .go,
+    .combo-arrow
   ):is(*, :hover, :focus, :active) {
   background: var(--bg, none);
   box-shadow: var(--shadow, none);
@@ -72,31 +87,28 @@ body {
     transform: rotate(360deg);
   }
 }
-@keyframes win-open {
-  from {
-    transform: scale(0.94);
-    opacity: 0;
-  }
+/* Windows open and close at once; only menus and tooltips fade in, and minimizing flies the title bar (zoom.ts). */
+.menu,
+.tooltip {
+  animation: fade-in 0.15s linear;
 }
-@keyframes rise-in {
-  from {
-    transform: translateY(14px);
-    opacity: 0;
-  }
-}
-/* Maximize/restore and the snap-back after a drag glide; live dragging and resizing must not lag. */
-.win-frame:not(.react-draggable-dragging):not(.resizing) {
-  transition: 0.2s ease;
-  transition-property: transform, width, height;
-}
-.menu {
-  animation: fade-in 0.15s ease-out;
-}
-.start-menu {
-  animation: rise-in 0.18s ease-out;
-}
-.modal > * {
-  animation: fade-in 0.12s ease-out;
+.zoom-caption {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 30;
+  height: 25px;
+  padding: 0 8px;
+  box-sizing: border-box;
+  overflow: hidden;
+  pointer-events: none;
+  white-space: nowrap;
+  color: #fff;
+  font:
+    bold 13px/25px "Trebuchet MS",
+    Tahoma,
+    sans-serif;
+  background: linear-gradient(#0997ff, #0053ee 8%, #0050ee 40%, #06f 88%, #005bff 93%, #003dd7);
 }
 
 /* ---------- Icons: --img doubles as the mask for the blue "selected" tint ---------- */
@@ -105,6 +117,16 @@ body {
   flex: none;
   position: relative;
   background: var(--img) center / contain no-repeat;
+}
+/* The arrow in the corner of a shortcut's icon. */
+.ico.shortcut::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: clamp(8px, 34%, 16px);
+  aspect-ratio: 1;
+  background: url("../assets/shortcut.svg") center / contain no-repeat;
 }
 .selected .ico::after {
   content: "";
@@ -144,9 +166,7 @@ body {
   text-align: center;
   line-height: 13px;
   overflow-wrap: anywhere;
-  text-shadow:
-    1px 1px 1px #000,
-    0 0 2px #000;
+  text-shadow: 1px 1px 2px rgb(0 0 0 / 0.85);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -193,18 +213,9 @@ textarea.rename {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  animation: win-open 0.16s ease-out;
-  transition: 0.18s ease-in;
-  transition-property: transform, opacity;
 }
 .win-frame.min .window {
-  transform: scale(0);
-  opacity: 0;
   visibility: hidden;
-  transition:
-    transform 0.18s ease-in,
-    opacity 0.18s ease-in,
-    visibility 0s 0.18s;
 }
 .window-content,
 .explorer {
@@ -224,17 +235,35 @@ textarea.rename {
 .title-bar-text {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
+  flex: 1;
   min-width: 0;
+  margin-right: 6px;
+  letter-spacing: 0;
+}
+.title-bar-title {
   overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 .title-bar-icon {
   display: flex;
 }
+/* Windows that can't be resized keep a washed-out Maximize button. */
+.title-bar-controls button:disabled {
+  opacity: 0.5;
+}
 .window.max,
 .window.max .title-bar {
   border-radius: 0;
+}
+/* A maximized window has no frame: its borders hang off the screen. */
+.window.max {
+  padding: 0;
+  box-shadow: none;
+}
+.window.max .window-content {
+  margin: 0;
 }
 .window.inactive {
   box-shadow:
@@ -356,11 +385,23 @@ textarea.rename {
   --bg: #1e52b7;
   --shadow: inset 1px 1px 3px rgb(0 0 0 / 0.55), inset -1px -1px rgb(255 255 255 / 0.12);
 }
+/* A window that wants attention: its button blinks, then stays orange. */
+.task.flash {
+  --bg: linear-gradient(#ffc27a, #f59a33 15%, #ee8a1c 85%, #c96f0e);
+  animation: task-flash 1s steps(1) 5;
+}
+@keyframes task-flash {
+  50% {
+    --bg: linear-gradient(#5d9cff, #3c81f3 15%, #3a7ef0 85%, #2f6ad6);
+  }
+}
 .tray {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 3px;
-  padding: 0 12px 0 6px;
+  margin-left: 10px;
+  padding: 0 12px;
   color: #fff;
   border-left: 1px solid #092e51;
   box-shadow: inset 1px 0 1px #18bbff;
@@ -386,14 +427,18 @@ textarea.rename {
 .tray .clock {
   margin-left: 6px;
 }
+/* Sits on the edge of the notification area, half of it over the taskbar. */
 .tray-chevron {
-  position: relative;
-  width: 15px;
-  height: 15px;
+  position: absolute;
+  top: 50%;
+  left: -9px;
+  translate: 0 -50%;
+  box-sizing: border-box;
+  width: 17px;
+  height: 17px;
   min-width: 0;
   min-height: 0;
   padding: 0;
-  margin-right: 4px;
   border-radius: 50%;
   border: 1px solid rgb(255 255 255 / 0.8);
   --bg: radial-gradient(circle at 35% 30%, #a6dcff, #3b9cec 55%, #1468c4);
@@ -405,7 +450,7 @@ textarea.rename {
 .tray-chevron::after {
   content: "";
   position: absolute;
-  inset: 4px auto auto 5px;
+  inset: 5px auto auto 6px;
   width: 3px;
   height: 3px;
   border: solid #fff;
@@ -413,7 +458,7 @@ textarea.rename {
   transform: rotate(45deg);
 }
 .tray-chevron.open::after {
-  left: 3px;
+  left: 4px;
   transform: rotate(-135deg);
 }
 
@@ -421,7 +466,7 @@ textarea.rename {
 .start-menu {
   position: absolute;
   inset: auto auto var(--taskbar) 0;
-  width: 400px;
+  width: min(380px, 100vw);
   display: flex;
   flex-direction: column;
   border-radius: 8px 8px 0 0;
@@ -429,16 +474,17 @@ textarea.rename {
   box-shadow: 2px 0 8px rgb(0 0 0 / 0.5);
 }
 .start-menu > header {
-  height: 64px;
-  padding: 0 6px;
+  height: 62px;
+  padding: 0 7px;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   border-radius: 8px 8px 0 0;
   color: #fff;
-  font-weight: bold;
-  font-size: 19px;
-  font-family: Tahoma, "Trebuchet MS", sans-serif;
+  font:
+    bold 18px "Franklin Gothic Medium",
+    Tahoma,
+    sans-serif;
   text-shadow: 1px 1px 2px #10295e;
   background: linear-gradient(
     #1868ce,
@@ -474,8 +520,9 @@ textarea.rename {
   flex-direction: column;
 }
 .start-left {
-  width: 200px;
-  padding: 6px 4px;
+  width: 190px;
+  box-sizing: border-box;
+  padding: 6px 5px 4px;
   background: #fff;
 }
 .start-right {
@@ -495,7 +542,22 @@ textarea.rename {
   min-height: 42px;
 }
 .start-right .start-item {
+  position: relative;
+  min-height: 30px;
   color: #00136b;
+}
+/* Entries that open a submenu */
+.start-right .has-sub::after {
+  content: "";
+  position: absolute;
+  right: 4px;
+  border: 4px solid transparent;
+  border-left-color: currentColor;
+}
+.start-right .has-sub > .menu {
+  left: 100%;
+  top: -3px;
+  font-weight: normal;
 }
 .start-item.bold,
 .menu .bold {
@@ -531,8 +593,8 @@ textarea.rename {
   border-top: 1px solid #e4e3d7;
 }
 .go-arrow {
-  width: 16px;
-  height: 20px;
+  width: 14px;
+  height: 18px;
   background: linear-gradient(90deg, #2f9a2f, #8ee07a 45%, #3fae3f);
   clip-path: polygon(0 0, 100% 50%, 0 100%);
 }
@@ -602,10 +664,14 @@ textarea.rename {
   position: relative;
   display: flex;
   align-items: center;
-  min-height: 18px;
-  padding: 1px 18px 1px 0;
+  min-height: 17px;
+  padding: 0 20px 0 0;
+}
+.start-menu .menu li:not(.sep) {
+  min-height: 21px;
 }
 .start-item:hover,
+.start-right .start-item.open,
 .all-programs.open,
 .menu li:hover:not(.disabled):not(.sep),
 .menu li.open,
@@ -617,7 +683,8 @@ textarea.rename {
   color: #fff;
 }
 .menu .mark {
-  width: 24px;
+  width: 21px;
+  font-size: 9px;
   flex: none;
   display: flex;
   justify-content: center;
@@ -645,16 +712,16 @@ textarea.rename {
 .menubar {
   flex: none;
   display: flex;
-  height: 20px;
-  padding-left: 2px;
+  height: 21px;
+  padding: 1px 0 1px 1px;
+  box-sizing: border-box;
   background: #ece9d8;
-  border-bottom: 1px solid #d8d2bd;
 }
 .menubar-item {
   position: relative;
   display: flex;
   align-items: center;
-  padding: 0 7px;
+  padding: 0 6px;
 }
 .menubar-item .menu {
   inset: 100% auto auto 0;
@@ -664,12 +731,16 @@ textarea.rename {
 .modal {
   z-index: 20;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  align-items: safe center;
+  justify-content: safe center;
+  overflow: auto; /* on a low screen a tall dialog can be scrolled */
+}
+.modal > .window {
+  flex: none;
 }
 .msgbox {
   min-width: 280px;
-  max-width: 480px;
+  max-width: min(480px, 100vw);
 }
 .msgbox,
 .file-dialog {
@@ -706,6 +777,248 @@ textarea.rename {
   gap: 6px;
   padding: 10px 12px 12px;
 }
+/* Small forms inside a dialog: Paint's Attributes, Notepad's Font... */
+.box-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px 0;
+}
+.box-form p,
+.box-form fieldset {
+  margin: 0;
+}
+.box-form .field-row {
+  gap: 6px;
+  margin: 5px 0 0;
+}
+.box-form label:not(.field-row, .field-row .field-row > *) {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.box-form label > span {
+  min-width: 60px;
+}
+.box-form input:not([type]) {
+  width: 52px;
+}
+.box-form .indent {
+  margin-left: 20px;
+}
+.box-form .wide-field input {
+  flex: 1;
+  width: auto;
+}
+/* ---------- Find and Replace ---------- */
+.float-box {
+  position: fixed;
+  z-index: 15;
+  box-sizing: border-box;
+}
+.find-box {
+  width: min(362px, 100vw);
+}
+.find-body {
+  display: grid;
+  grid-template-columns: 1fr 75px;
+  gap: 10px;
+  padding: 12px 12px 14px;
+}
+.find-body label:has(input:not([type])) {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  align-items: center;
+  margin-bottom: 7px;
+}
+.find-options {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-top: 8px;
+}
+.find-options fieldset {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+}
+.find-options .field-row {
+  gap: 6px;
+  margin: 5px 0 0;
+}
+.find-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.find-buttons button {
+  min-width: 0;
+  padding: 0;
+}
+/* ---------- Font dialog ---------- */
+.font-box {
+  width: 430px;
+  max-width: 100vw;
+  box-sizing: border-box;
+}
+.font-lists {
+  display: grid;
+  grid-template-columns: 170px 1fr 64px;
+  gap: 12px;
+}
+.font-lists input:not([type]) {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 3px 0 0;
+}
+.font-lists .list-box {
+  height: 110px;
+}
+.font-more {
+  display: grid;
+  grid-template-columns: 170px 1fr;
+  gap: 12px;
+}
+.font-more > :last-child {
+  grid-column: 2;
+}
+.font-more select {
+  width: 100%;
+  margin-top: 3px;
+}
+.font-more :is(label[for="font-color"], label[for="font-script"]) {
+  margin-top: 8px !important;
+}
+.font-sample div {
+  height: 46px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  white-space: nowrap;
+  border: 1px solid;
+  border-color: #808080 #fff #fff #808080;
+}
+/* ---------- Page Setup ---------- */
+.page-setup {
+  width: 370px;
+  max-width: 100vw;
+  box-sizing: border-box;
+}
+.page-preview {
+  height: 124px;
+  display: grid;
+  place-items: center;
+}
+.page-preview div {
+  box-sizing: border-box;
+  background: #fff;
+  border: 1px solid #000;
+  box-shadow: 4px 4px #808080;
+}
+.page-preview i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: repeating-linear-gradient(#a0a0a0 0 1px, #fff 1px 4px);
+}
+.page-setup select {
+  flex: 1;
+}
+.page-setup-row {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 10px;
+}
+.margins {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px 10px;
+}
+.margins label {
+  justify-content: space-between;
+}
+/* ---------- Color dialog ---------- */
+.color-box {
+  min-width: 0;
+}
+.color-body {
+  display: flex;
+  gap: 12px;
+}
+.color-body p {
+  margin: 0 0 5px;
+}
+.color-body .wide {
+  width: 100%;
+}
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(8, 20px);
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.swatches button {
+  height: 16px;
+  border: 1px solid;
+  border-color: #808080 #fff #fff #808080;
+}
+.swatches button.on {
+  outline: 1px solid #000;
+  outline-offset: 1px;
+}
+.spectrum {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.spectrum > div {
+  position: relative;
+  height: 187px;
+  border: 1px solid #808080;
+  touch-action: none;
+}
+.spectrum canvas {
+  display: block;
+}
+.spectrum .cross {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  margin: -7px;
+  background:
+    linear-gradient(#000, #000) 7px 0 / 1px 100% no-repeat,
+    linear-gradient(#000, #000) 0 7px / 100% 1px no-repeat;
+}
+.spectrum .luminosity {
+  width: 12px;
+  margin-right: 10px;
+}
+.luminosity i {
+  position: absolute;
+  left: 15px;
+  margin-top: -4px;
+  border: 4px solid transparent;
+  border-right: 6px solid #000;
+}
+.color-fields {
+  display: grid;
+  grid-template-columns: 60px 1fr 1fr;
+  gap: 4px 8px;
+  margin-bottom: 8px;
+}
+.color-fields label {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+.color-fields input:not([type]) {
+  width: 30px;
+}
+.color-solid {
+  grid-area: 1 / 1 / 3;
+  border: 1px solid #808080;
+}
 .dialog {
   flex: 1;
   display: flex;
@@ -721,6 +1034,13 @@ textarea.rename {
 .run-intro p {
   margin: 2px 0 0;
 }
+.menu .swatch {
+  display: block;
+  width: 13px;
+  height: 11px;
+  box-sizing: border-box;
+  border: 1px solid #000;
+}
 .menu .label,
 .run-dialog .field-row input,
 .fd-top select {
@@ -730,18 +1050,56 @@ textarea.rename {
   justify-content: flex-end;
   padding: 0;
 }
+.dialog-buttons button,
+.sheet-buttons button {
+  min-width: 75px;
+}
+/* ---------- About ---------- */
+.about-box {
+  width: 413px;
+  max-width: 100vw;
+  box-sizing: border-box;
+}
+.about-banner {
+  height: 88px;
+  display: grid;
+  place-items: center;
+  margin: 0 3px;
+  background: linear-gradient(90deg, #7ba0ec, #3866cf 55%, #1c47a9);
+  border-bottom: 4px solid;
+  border-image: linear-gradient(90deg, #f8b04b, #e8691e, #f8b04b) 1;
+}
+.about-banner .xp-logo {
+  width: auto;
+  height: 78px;
+}
+.about-text {
+  display: flex;
+  gap: 14px;
+  padding: 14px 16px 0 14px;
+  line-height: 14px;
+}
+.about-text > div {
+  flex: 1;
+}
+.about-text p {
+  margin: 0 0 14px;
+}
+.about-text hr,
+.sheet hr {
+  height: 0;
+  margin: 8px 0;
+  border: solid;
+  border-width: 1px 0 0;
+  border-color: #aca899;
+  box-shadow: 0 1px #fff;
+}
+.about-memory {
+  display: flex;
+  justify-content: space-between;
+}
 
-/* ---------- Explorer ---------- */
-.explorer {
-  background: #fff;
-  container-type: inline-size;
-}
-/* On a phone the task pane would take half the window; the files matter more. */
-@container (max-width: 460px) {
-  .explorer .taskpane {
-    display: none;
-  }
-}
+/* ---------- Toolbars ---------- */
 .toolbar,
 .addressbar {
   flex: none;
@@ -751,6 +1109,7 @@ textarea.rename {
   padding: 2px 4px;
   background: #ece9d8;
   border-bottom: 1px solid #d8d2bd;
+  box-shadow: inset 0 1px #fff;
 }
 .tb {
   all: unset;
@@ -762,8 +1121,27 @@ textarea.rename {
   border-radius: 3px;
 }
 .tb:not(:disabled):hover {
-  border-color: #c3c1a9;
-  --bg: #f7f6f0;
+  border-color: #cecdbf;
+  --bg: linear-gradient(#fdfdfb, #f2f0e6 80%, #e6e3d3);
+}
+.tb:not(:disabled):active,
+.tb.on {
+  border-color: #9c9b8b;
+  --bg: #e2e0d1;
+  --shadow: inset 1px 1px 2px rgb(0 0 0 / 0.18);
+}
+/* The narrow arrow beside a button, and the arrow inside one */
+.tb.drop {
+  height: 24px;
+  margin-left: -3px;
+  padding: 1px 2px;
+}
+.tb.drop::after,
+.tb.drop-in::after {
+  content: "";
+  border: 3px solid transparent;
+  border-top-color: currentColor;
+  margin-top: 3px;
 }
 .tb-sep {
   width: 1px;
@@ -771,186 +1149,9 @@ textarea.rename {
   margin: 0 4px;
   background: #c9c5b0;
 }
-.addressbar > span {
-  padding: 0 4px;
-  color: #6f6f6f;
-}
-.address-field {
-  flex: 1;
-  height: 20px;
-  padding: 0 3px;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  background: #fff;
-  border: 1px solid #7f9db9;
-}
-.address-field input {
-  all: unset;
-  flex: 1;
-}
-.addressbar button {
-  all: unset;
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  padding: 0 6px;
-}
-.explorer-main {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-}
-.taskpane {
-  width: 190px;
-  flex: none;
-  padding: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  overflow-y: auto;
-  background: linear-gradient(#7ba2e7, #6375d6);
-}
-.task-box header {
-  height: 25px;
-  padding: 0 4px 0 12px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-radius: 5px 5px 0 0;
-  background: linear-gradient(90deg, #fff 30%, #c6d3f7);
-  color: #215dc6;
-  font-weight: bold;
-  cursor: pointer;
-}
-.task-box header:hover {
-  color: #428eff;
-}
-.chevron {
-  width: 17px;
-  height: 17px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 0 0 1px #b4c6ef;
-  position: relative;
-}
-.chevron::after {
-  content: "«";
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  transform: rotate(90deg);
-  font-size: 13px;
-}
-.chevron.down::after {
-  transform: rotate(-90deg);
-}
-.task-body {
-  padding: 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  background: #d6dff7;
-  border: 1px solid #fff;
-  border-top: 0;
-}
-.task-body p {
-  margin: 0;
-}
-.task-link {
-  all: unset;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: #215dc6;
-  cursor: pointer;
-}
-.task-link:hover {
-  color: #428eff;
-  text-decoration: underline;
-}
-.task-details {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  overflow-wrap: anywhere;
-}
-.files {
-  flex: 1;
-  min-width: 0;
-  padding: 4px;
-  overflow: auto;
-  outline: none;
-}
-.files.icons {
-  display: flex;
-  flex-wrap: wrap;
-  align-content: flex-start;
-  gap: 6px 2px;
-}
-.files.icons .file {
-  width: 76px;
-  padding: 2px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-.files.icons .label {
-  margin-top: 3px;
-  padding: 0 2px;
-  overflow-wrap: anywhere;
-  white-space: normal;
-}
-.files.list,
-.fd-list {
-  display: flex;
-  flex-direction: column;
-  flex-wrap: wrap;
-  align-content: flex-start;
-}
-.files.list .file,
-.fd-list .file {
-  height: 18px;
-  max-width: 240px;
-  padding-right: 18px;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-.task span,
-.files .label {
+.task span {
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.files .rename {
-  width: 150px;
-  text-align: left;
-}
-.details table {
-  width: 100%;
-  border-collapse: collapse;
-}
-.details th {
-  position: sticky;
-  top: 0;
-  padding: 3px 6px;
-  text-align: left;
-  font-weight: normal;
-  background: linear-gradient(#fff, #ebeadb);
-  border-right: 1px solid #c7c5b2;
-  border-bottom: 2px solid #d6d2c2;
-}
-.details td {
-  padding: 1px 6px;
-  white-space: nowrap;
-}
-.details td:first-child {
-  display: flex;
-  align-items: center;
-  gap: 4px;
 }
 /* App status bars sit flush at the bottom of their window instead of xp.css's floating margin. */
 .status-bar {
@@ -958,9 +1159,37 @@ textarea.rename {
   margin: 0;
 }
 
+/* ---------- Lists with columns ---------- */
+.list-view {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: #fff;
+  border: 1px solid #7f9db9;
+  outline: none;
+}
+.list-view table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.list-view td {
+  height: 17px;
+  padding: 0 8px;
+  white-space: nowrap;
+}
+.list-view tr.highlighted td {
+  color: #fff;
+  background: var(--select);
+}
+.list-view td .ico {
+  margin-right: 4px;
+  vertical-align: -4px;
+}
+
 /* ---------- Open / Save As ---------- */
 .file-dialog {
-  width: 580px;
+  width: min(580px, 100vw);
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
 }
@@ -974,7 +1203,7 @@ textarea.rename {
   width: 92px;
 }
 .fd-main {
-  height: 230px;
+  height: 262px;
   padding: 4px 10px;
   display: flex;
   gap: 6px;
@@ -990,7 +1219,7 @@ textarea.rename {
   border: 1px solid #7f9db9;
 }
 .fd-places button {
-  padding: 8px 2px;
+  padding: 6px 2px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1025,6 +1254,61 @@ textarea.rename {
   min-width: 0;
 }
 
+/* ---------- Small screens ---------- */
+/* The same rule decides in ContextMenu.tsx where the Start menu's submenus go. */
+@media (max-width: 640px), (max-height: 560px) {
+  .start-menu {
+    max-height: calc(100dvh - var(--taskbar));
+  }
+  .start-menu > :is(header, footer) {
+    flex: none;
+  }
+  .start-menu > header {
+    height: 48px;
+  }
+  .start-menu > header .ico {
+    zoom: 0.72;
+  }
+  /* A grid row is as high as its content, so the two columns keep their backgrounds when the menu scrolls. */
+  .start-body {
+    display: grid;
+    grid-template-columns: 190px 1fr;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden auto;
+  }
+  .start-left .start-item {
+    min-height: 36px;
+  }
+}
+@media (max-height: 420px) {
+  .fd-main {
+    height: 190px;
+  }
+  .font-lists .list-box {
+    height: 66px;
+  }
+}
+@media (max-width: 480px) {
+  .fd-places {
+    display: none;
+  }
+  .fd-bottom {
+    padding-left: 10px;
+  }
+  menu[role="tablist"] button {
+    min-width: 0;
+    padding-inline: 7px;
+  }
+  .task {
+    flex-basis: 110px;
+    padding: 0 6px;
+  }
+  .start-button {
+    padding-right: 16px;
+  }
+}
+
 /* ---------- Session: boot, Welcome, leaving, Turn Off ---------- */
 .xp-logo {
   display: block;
@@ -1038,6 +1322,27 @@ textarea.rename {
   gap: 57px;
   background: #000;
   cursor: none;
+}
+.boot p {
+  position: absolute;
+  bottom: 28px;
+  margin: 0;
+  color: #fff;
+  font:
+    13px/16px Arial,
+    sans-serif;
+}
+.boot-copyright {
+  left: 36px;
+}
+.boot .boot-maker {
+  right: 40px;
+  font:
+    italic bold 20px Arial,
+    sans-serif;
+}
+.boot-maker sup {
+  font-size: 9px;
 }
 .boot .xp-logo {
   margin-left: 36px;
@@ -1185,6 +1490,42 @@ textarea.rename {
 .power-button:hover {
   text-decoration: underline;
 }
+@media (max-width: 640px) {
+  .welcome > main {
+    flex-direction: column;
+    justify-content: center;
+    gap: 56px;
+  }
+  .welcome > main::before {
+    inset: 50% 12% auto;
+    width: auto;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #fff 30%, #fff 70%, transparent);
+  }
+  .welcome :is(.welcome-left, .welcome-right) {
+    flex: 1;
+    padding: 0 20px;
+  }
+  .welcome-left {
+    align-items: center;
+    justify-content: flex-end;
+  }
+  .user-tile {
+    width: min(330px, 100vw - 40px);
+  }
+  .welcome > footer {
+    padding: 0 20px;
+    gap: 20px;
+  }
+}
+@media (max-height: 420px) {
+  .welcome > header {
+    height: 40px;
+  }
+  .welcome > footer {
+    height: 64px;
+  }
+}
 .leaving {
   margin: 0;
   font-style: italic;
@@ -1261,304 +1602,305 @@ textarea.rename {
   cursor: none;
   animation: fade-in 0.6s;
 }
-.saver canvas {
+.saver-view {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+}
+.saver-view canvas {
   display: block;
+  width: 100%;
+  height: 100%;
 }
-.marquee {
+.saver-logo {
   position: absolute;
-  left: 0;
-  white-space: nowrap;
-  color: #fff;
-  font-size: 64px;
-  font-family: "Times New Roman", serif;
-  animation: marquee 14s linear infinite;
+  width: 28%;
+  animation: saver-logo 9s linear;
 }
-@keyframes marquee {
-  from {
-    transform: translateX(100vw);
+.saver-logo .xp-logo {
+  width: 100%;
+  height: auto;
+}
+@keyframes saver-logo {
+  0%,
+  100% {
+    opacity: 0;
   }
-  to {
-    transform: translateX(-100%);
+  15%,
+  85% {
+    opacity: 1;
   }
 }
 
-/* ---------- Icon files (generated list, one per SVG in assets/icons) ---------- */
-.ico-imgview {
-  --img: url("../assets/icons/imgview.svg");
-}
-.ico-wordpad {
-  --img: url("../assets/icons/wordpad.svg");
-}
-.ico-file-doc {
-  --img: url("../assets/icons/file-doc.svg");
-}
-.ico-file-music {
-  --img: url("../assets/icons/file-music.svg");
-}
-.ico-wmplayer {
-  --img: url("../assets/icons/wmplayer.svg");
-}
-.ico-sol {
-  --img: url("../assets/icons/sol.svg");
-}
-.ico-pv-prev {
-  --img: url("../assets/icons/pv-prev.svg");
-}
-.ico-pv-next {
-  --img: url("../assets/icons/pv-next.svg");
-}
-.ico-pv-fit {
-  --img: url("../assets/icons/pv-fit.svg");
-}
-.ico-pv-actual {
-  --img: url("../assets/icons/pv-actual.svg");
-}
-.ico-pv-slideshow {
-  --img: url("../assets/icons/pv-slideshow.svg");
-}
-.ico-pv-zoomin {
-  --img: url("../assets/icons/pv-zoomin.svg");
-}
-.ico-pv-zoomout {
-  --img: url("../assets/icons/pv-zoomout.svg");
-}
-.ico-pv-rotcw {
-  --img: url("../assets/icons/pv-rotcw.svg");
-}
-.ico-pv-rotccw {
-  --img: url("../assets/icons/pv-rotccw.svg");
-}
-.ico-pv-delete {
-  --img: url("../assets/icons/pv-delete.svg");
-}
-.ico-pv-copy {
-  --img: url("../assets/icons/pv-copy.svg");
-}
-.ico-pv-wallpaper {
-  --img: url("../assets/icons/pv-wallpaper.svg");
-}
-.ico-taskmgr {
-  --img: url("../assets/icons/taskmgr.svg");
-}
-.ico-wp-save {
-  --img: url("../assets/icons/wp-save.svg");
-}
-.ico-wp-clock {
-  --img: url("../assets/icons/wp-clock.svg");
-}
-.ico-wp-bold {
-  --img: url("../assets/icons/wp-bold.svg");
-}
-.ico-wp-italic {
-  --img: url("../assets/icons/wp-italic.svg");
-}
-.ico-wp-underline {
-  --img: url("../assets/icons/wp-underline.svg");
-}
-.ico-wp-left {
-  --img: url("../assets/icons/wp-left.svg");
-}
-.ico-wp-center {
-  --img: url("../assets/icons/wp-center.svg");
-}
-.ico-wp-right {
-  --img: url("../assets/icons/wp-right.svg");
-}
-.ico-wp-bullets {
-  --img: url("../assets/icons/wp-bullets.svg");
-}
-.ico-face-smile {
-  --img: url("../assets/icons/face-smile.svg");
-}
-.ico-face-oh {
-  --img: url("../assets/icons/face-oh.svg");
-}
-.ico-face-dead {
-  --img: url("../assets/icons/face-dead.svg");
-}
-.ico-face-cool {
-  --img: url("../assets/icons/face-cool.svg");
-}
-.ico-tool-pencil {
-  --img: url("../assets/icons/tool-pencil.svg");
-}
-.ico-tool-brush {
-  --img: url("../assets/icons/tool-brush.svg");
-}
-.ico-tool-airbrush {
-  --img: url("../assets/icons/tool-airbrush.svg");
-}
-.ico-tool-eraser {
-  --img: url("../assets/icons/tool-eraser.svg");
-}
-.ico-tool-fill {
-  --img: url("../assets/icons/tool-fill.svg");
-}
-.ico-tool-pick {
-  --img: url("../assets/icons/tool-pick.svg");
-}
-.ico-tool-text {
-  --img: url("../assets/icons/tool-text.svg");
-}
-.ico-tool-line {
-  --img: url("../assets/icons/tool-line.svg");
-}
-.ico-tool-rect {
-  --img: url("../assets/icons/tool-rect.svg");
-}
-.ico-tool-ellipse {
-  --img: url("../assets/icons/tool-ellipse.svg");
-}
-.ico-ie-back {
-  --img: url("../assets/icons/ie-back.svg");
-}
-.ico-ie-forward {
-  --img: url("../assets/icons/ie-forward.svg");
-}
-.ico-refresh {
-  --img: url("../assets/icons/refresh.svg");
-}
-.ico-stop {
-  --img: url("../assets/icons/stop.svg");
-}
-.ico-search {
-  --img: url("../assets/icons/search.svg");
-}
-.ico-home {
-  --img: url("../assets/icons/home.svg");
-}
-.ico-star {
-  --img: url("../assets/icons/star.svg");
-}
-.ico-page {
-  --img: url("../assets/icons/page.svg");
-}
-.ico-gear {
-  --img: url("../assets/icons/gear.svg");
-}
-.ico-standby {
-  --img: url("../assets/icons/standby.svg");
-}
-.ico-restart {
-  --img: url("../assets/icons/restart.svg");
-}
-.ico-switchuser {
-  --img: url("../assets/icons/switchuser.svg");
-}
-.ico-back {
-  --img: url("../assets/icons/back.svg");
-}
-.ico-forward {
-  --img: url("../assets/icons/forward.svg");
-}
-.ico-up {
-  --img: url("../assets/icons/up.svg");
-}
-.ico-views {
-  --img: url("../assets/icons/views.svg");
-}
-.ico-go {
-  --img: url("../assets/icons/go.svg");
-}
-.ico-folder {
-  --img: url("../assets/icons/folder.svg");
-}
-.ico-documents {
-  --img: url("../assets/icons/documents.svg");
-}
-.ico-folder-pics {
-  --img: url("../assets/icons/folder-pics.svg");
-}
-.ico-folder-music {
-  --img: url("../assets/icons/folder-music.svg");
-}
-.ico-computer {
-  --img: url("../assets/icons/computer.svg");
-}
-.ico-display {
-  --img: url("../assets/icons/display.svg");
-}
-.ico-drive {
-  --img: url("../assets/icons/drive.svg");
-}
-.ico-recycle-empty {
-  --img: url("../assets/icons/recycle-empty.svg");
-}
-.ico-recycle-full {
-  --img: url("../assets/icons/recycle-full.svg");
-}
-.ico-globe {
-  --img: url("../assets/icons/globe.svg");
-}
-.ico-file {
-  --img: url("../assets/icons/file.svg");
-}
-.ico-file-txt {
-  --img: url("../assets/icons/file-txt.svg");
-}
-.ico-file-img {
-  --img: url("../assets/icons/file-img.svg");
-}
-.ico-notepad {
-  --img: url("../assets/icons/notepad.svg");
-}
-.ico-calc {
-  --img: url("../assets/icons/calc.svg");
-}
-.ico-mine {
-  --img: url("../assets/icons/mine.svg");
-}
-.ico-paint {
-  --img: url("../assets/icons/paint.svg");
-}
-.ico-cmd {
-  --img: url("../assets/icons/cmd.svg");
-}
-.ico-control {
-  --img: url("../assets/icons/control.svg");
-}
-.ico-run {
-  --img: url("../assets/icons/run.svg");
-}
-.ico-logoff {
-  --img: url("../assets/icons/logoff.svg");
-}
-.ico-shutdown {
-  --img: url("../assets/icons/shutdown.svg");
-}
-.ico-user {
-  --img: url("../assets/icons/user.svg");
-}
-.ico-volume {
-  --img: url("../assets/icons/volume.svg");
-}
-.ico-shield {
-  --img: url("../assets/icons/shield.svg");
-}
-.ico-network {
-  --img: url("../assets/icons/network.svg");
-}
-.ico-hardware {
-  --img: url("../assets/icons/hardware.svg");
-}
-.ico-volume-mute {
-  --img: url("../assets/icons/volume-mute.svg");
-}
-.ico-app {
-  --img: url("../assets/icons/app.svg");
-}
-.ico-start {
-  --img: url("../assets/icons/start.svg");
-}
-.ico-info {
-  --img: url("../assets/icons/info.svg");
-}
-.ico-question {
-  --img: url("../assets/icons/question.svg");
-}
-.ico-error {
-  --img: url("../assets/icons/error.svg");
-}
-.ico-warning {
-  --img: url("../assets/icons/warning.svg");
+/* ---------- Tray popups, balloon, tooltips ---------- */
+.tray-anchor {
+  position: relative;
+  display: flex;
+}
+.tray-anchor[hidden] {
+  display: none;
+}
+.volume-popup {
+  position: absolute;
+  right: -34px;
+  bottom: 24px;
+  width: 76px;
+  padding: 8px 6px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: #000;
+  background: #ece9d8;
+  border: 1px solid #716f64;
+  box-shadow:
+    inset 1px 1px #fff,
+    2px 2px 3px rgb(0 0 0 / 0.35);
+}
+.volume-track {
+  width: 24px;
+  height: 104px;
+  display: grid;
+  grid-template: 104px / 24px;
+  place-items: center;
+}
+.volume-track input {
+  width: 100px;
+  margin: 0;
+  transform: rotate(-90deg);
+}
+.volume-popup .field-row {
+  margin: 0;
+}
+.balloon {
+  position: absolute;
+  right: 12px;
+  bottom: 40px;
+  width: 270px;
+  padding: 8px 10px 9px;
+  box-sizing: border-box;
+  color: #000;
+  background: #ffffe1;
+  border: 1px solid #000;
+  border-radius: 7px;
+  box-shadow: 2px 2px 3px rgb(0 0 0 / 0.4);
+  animation: fade-in 0.3s linear;
+}
+/* The tail that points at the shield: a black triangle with a cream one on top of it. */
+.balloon::before,
+.balloon::after {
+  content: "";
+  position: absolute;
+  right: 66px;
+  bottom: -19px;
+  width: 19px;
+  height: 19px;
+  background: #000;
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+.balloon::after {
+  right: 67px;
+  bottom: -16px;
+  width: 17px;
+  height: 17px;
+  background: #ffffe1;
+}
+.balloon header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.balloon header b {
+  flex: 1;
+}
+.balloon p {
+  margin: 6px 0 0;
+}
+.balloon header button {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+}
+.balloon header button:hover {
+  --shadow: 0 0 0 1px #b9b9a4;
+}
+.balloon header button::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  background:
+    linear-gradient(45deg, transparent 42%, #716f64 42% 58%, transparent 58%),
+    linear-gradient(-45deg, transparent 42%, #716f64 42% 58%, transparent 58%);
+}
+.tooltip {
+  position: fixed;
+  z-index: 60;
+  max-width: 320px;
+  padding: 2px 4px 3px;
+  pointer-events: none;
+  white-space: pre-wrap;
+  color: #000;
+  background: #ffffe1;
+  border: 1px solid #000;
+  box-shadow: 2px 2px 3px rgb(0 0 0 / 0.35);
+}
+
+/* ---------- Drop-down lists: XP's popup, where the browser lets a page draw it ---------- */
+@supports (appearance: base-select) {
+  @media (pointer: fine) {
+    select:not([size]) {
+      &,
+      &::picker(select) {
+        appearance: base-select;
+      }
+      display: inline-flex;
+      align-items: center;
+      overflow: hidden;
+      white-space: nowrap;
+      cursor: default;
+      &::picker-icon {
+        display: none;
+      }
+      &::picker(select) {
+        padding: 0;
+        margin: 0;
+        border: 1px solid #000;
+        border-radius: 0;
+        background: #fff;
+        box-shadow: none;
+      }
+      & option {
+        min-height: 13px;
+        padding: 0 3px;
+        gap: 0;
+        color: #000;
+        background: none;
+        outline: none;
+        font:
+          11px Tahoma,
+          sans-serif;
+      }
+      & option::checkmark {
+        display: none;
+      }
+      & option:is(:hover, :focus),
+      &:not(:has(option:hover)) option:checked {
+        color: #fff;
+        background: var(--select);
+      }
+    }
+  }
+}
+
+/* ---------- Tree control ---------- */
+.tree {
+  overflow: auto;
+  padding: 3px 2px;
+}
+.tree ul {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 19px;
+}
+.tree > ul {
+  padding-left: 0;
+}
+.tree li {
+  position: relative;
+}
+/* Dotted lines: down from the parent's icon, then across to each child. */
+.tree ul ul > li::before {
+  content: "";
+  position: absolute;
+  left: -11px;
+  top: 0;
+  bottom: 0;
+  border-left: 1px dotted #808080;
+}
+.tree ul ul > li:last-child::before {
+  bottom: auto;
+  height: 9px;
+}
+.tree ul ul > li > .tree-row::before {
+  content: "";
+  position: absolute;
+  left: -10px;
+  top: 8px;
+  width: 9px;
+  border-top: 1px dotted #808080;
+}
+.tree-row {
+  position: relative;
+  height: 17px;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.tree-node {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.tree-node .label {
+  padding: 1px 3px 2px;
+}
+.tree-row.selected .label {
+  color: #fff;
+  background: var(--select);
+}
+.tree-box {
+  position: absolute;
+  left: -15px;
+  top: 4px;
+  z-index: 1;
+  width: 9px;
+  height: 9px;
+  box-sizing: border-box;
+  border: 1px solid #7898b5;
+  border-radius: 1px;
+  background:
+    linear-gradient(#000, #000) center / 5px 1px no-repeat,
+    linear-gradient(#000, #000) center / 1px 5px no-repeat,
+    linear-gradient(135deg, #fff, #d2cfc0);
+}
+.tree-box.open {
+  background:
+    linear-gradient(#000, #000) center / 5px 1px no-repeat,
+    linear-gradient(135deg, #fff, #d2cfc0);
+}
+.tree > ul > li > .tree-row > .tree-box {
+  display: none;
+}
+
+/* ---------- Accessibility Options: High Contrast ---------- */
+.high-contrast
+  :is(.window-content, .msgbox, .file-dialog, .menu, .taskbar, .start-menu, .tray, .balloon, .volume-popup)
+  *:not(.ico, img, canvas, svg, svg *, .chevron),
+.high-contrast :is(.window, .window-content, .taskbar, .start-menu, .menu, .title-bar, .title-bar-text) {
+  color: #fff !important;
+  background: #000 !important;
+  border-color: #fff !important;
+  text-shadow: none !important;
+}
+.high-contrast :is(.window, .msgbox) {
+  box-shadow: inset 0 0 0 2px #fff !important;
+}
+.high-contrast .window:not(.inactive) > .title-bar {
+  background: #800080 !important;
+}
+.high-contrast
+  :is(
+    .selected .label,
+    li:hover:not(.sep),
+    .selected > td,
+    .start-item:hover,
+    .menubar-item:hover,
+    [aria-selected="true"]
+  ) {
+  color: #000 !important;
+  background: #0ff !important;
 }

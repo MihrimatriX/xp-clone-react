@@ -1,13 +1,27 @@
 import { useState } from "react";
 import { create } from "zustand";
-import { DESKTOP, DOCS, ROOT, childrenOf, extOf, findChild, pathOf, resolvePath, useFs } from "../../store/fs";
-import { MY_COMPUTER, attempt, iconFor, sortNodes } from "../../lib/files";
+import {
+  BIN,
+  DESKTOP,
+  DOCS,
+  ROOT,
+  SHARED,
+  childrenOf,
+  extOf,
+  findChild,
+  resolvePath,
+  useFs,
+  type FsNode,
+} from "../../store/fs";
+import { useSettings } from "../../store/settings";
+import { MY_COMPUTER, attempt, displayName, iconFor, sortNodes } from "../../lib/files";
 import { confirmBox, msgBox } from "./MessageBox";
 import { Icon, cls, returnFocus } from "../../lib/ui";
 
 export type Filter = { label: string; exts: string[] }; // empty exts = all files
 interface Request {
   mode: "open" | "save";
+  title?: string; // defaults to "Open" or "Save As"
   filters: Filter[];
   name?: string;
   folder?: string;
@@ -19,8 +33,10 @@ const useRequest = create<{ req: Request | null }>(() => ({ req: null }));
 export const fileDialog = (o: Omit<Request, "resolve">) =>
   new Promise<string | null>((resolve) => useRequest.setState({ req: { ...o, resolve: returnFocus(resolve) } }));
 
+const RECENT = "recent"; // virtual: the files opened last
 const PLACES: [string, string, string][] = [
-  ["Desktop", "folder", DESKTOP],
+  ["My Recent Documents", "folder-recent", RECENT],
+  ["Desktop", "desktop", DESKTOP],
   ["My Documents", "documents", DOCS],
   ["My Computer", "computer", MY_COMPUTER],
 ];
@@ -36,25 +52,33 @@ function Dialog({ req }: { req: Request }) {
   const [name, setName] = useState(req.name ?? "");
   const [filter, setFilter] = useState(0);
   const exts = req.filters[filter]?.exts ?? [];
+  const fits = (n: FsNode) => n.type === "folder" || !exts.length || exts.includes(extOf(n.name));
+  const recentDocs = useSettings((s) => s.recentDocs);
+  const virtual = folder === MY_COMPUTER || folder === RECENT; // nothing can be saved there
   const items =
     folder === MY_COMPUTER
-      ? [nodes[DOCS]!, nodes[ROOT]!]
-      : sortNodes(
-          childrenOf(nodes, folder).filter((n) => n.type === "folder" || !exts.length || exts.includes(extOf(n.name))),
-          "name",
-        );
+      ? [nodes[ROOT]!, nodes[SHARED]!, nodes[DOCS]!].filter(Boolean)
+      : folder === RECENT
+        ? recentDocs.map((id) => nodes[id]).filter((n): n is FsNode => !!n && n.parentId !== BIN && fits(n))
+        : sortNodes(childrenOf(nodes, folder).filter(fits), "name");
+  // The folders above this one, up to the first that has a place of its own in the list.
   const chain: string[] = [];
-  for (let id: string | null | undefined = folder; id && nodes[id]; id = nodes[id]?.parentId) chain.unshift(id);
+  for (let id: string | null | undefined = folder; id && nodes[id]; id = nodes[id]?.parentId) {
+    if (PLACES.some((p) => p[2] === id)) break;
+    chain.unshift(id);
+  }
   const done = (id: string | null) => {
     useRequest.setState({ req: null });
     req.resolve(id);
   };
-  const title = req.mode === "open" ? "Open" : "Save As";
+  const title = req.title ?? (req.mode === "open" ? "Open" : "Save As");
 
   const submit = async (typedName = name) => {
     const typed = typedName.trim();
     if (!typed) return;
-    const hit = resolvePath(nodes, typed, folder === MY_COMPUTER ? ROOT : folder);
+    const hit =
+      resolvePath(nodes, typed, virtual ? ROOT : folder) ??
+      items.find((n) => [n.name, displayName(n)].some((x) => x.toLowerCase() === typed.toLowerCase()))?.id; // listed without its extension
     // Typing a folder name opens it, like XP.
     if (hit && nodes[hit]?.type === "folder") {
       setFolder(hit);
@@ -67,7 +91,7 @@ function Dialog({ req }: { req: Request }) {
         msgBox(`${typed}\nFile not found.\nPlease verify the correct file name was given.`, { title, kind: "warning" });
       return;
     }
-    if (folder === MY_COMPUTER) return;
+    if (virtual) return;
     const file = extOf(typed) || !exts[0] ? typed : `${typed}.${exts[0]}`;
     const existing = findChild(nodes, folder, file);
     if (!existing) attempt(title, () => done(useFs.getState().create(folder, file, "file")));
@@ -98,10 +122,7 @@ function Dialog({ req }: { req: Request }) {
         <div className="fd-top">
           <label>{req.mode === "open" ? "Look in:" : "Save in:"}</label>
           <select value={folder} onChange={(e) => setFolder(e.target.value)}>
-            {[
-              ...chain.map((id) => [id, pathOf(nodes, id)]),
-              ...PLACES.filter((p) => !chain.includes(p[2])).map((p) => [p[2], p[0]]),
-            ].map(([id, label]) => (
+            {[...PLACES.map((p) => [p[2], p[0]]), ...chain.map((id) => [id, nodes[id]!.name])].map(([id, label]) => (
               <option key={id} value={id}>
                 {label}
               </option>
@@ -111,7 +132,7 @@ function Dialog({ req }: { req: Request }) {
             type="button"
             className="tb"
             title="Up One Level"
-            disabled={folder === MY_COMPUTER}
+            disabled={virtual}
             onClick={() => setFolder(nodes[folder]?.parentId ?? MY_COMPUTER)}
           >
             <Icon name="up" size={20} />
@@ -120,10 +141,10 @@ function Dialog({ req }: { req: Request }) {
             type="button"
             className="tb"
             title="Create New Folder"
-            disabled={folder === MY_COMPUTER}
+            disabled={virtual}
             onClick={() => useFs.getState().create(folder, "New Folder", "folder")}
           >
-            <Icon name="folder" size={20} />
+            <Icon name="fd-newfolder" size={20} />
           </button>
         </div>
         <div className="fd-main">
@@ -150,7 +171,7 @@ function Dialog({ req }: { req: Request }) {
                 onDoubleClick={() => (n.type === "folder" ? setFolder(n.id) : submit(n.name))}
               >
                 <Icon name={iconFor(n)} />
-                <span className="label">{n.name}</span>
+                <span className="label">{displayName(n)}</span>
               </div>
             ))}
           </div>

@@ -1,4 +1,5 @@
 import { useState, useSyncExternalStore, type DragEvent, type MouseEvent } from "react";
+import { useShallow } from "zustand/react/shallow";
 import { apps } from "../../lib/registry";
 import { BIN, DESKTOP, DOCS, childrenOf, useFs, type FsNode } from "../../store/fs";
 import { useSettings } from "../../store/settings";
@@ -6,7 +7,10 @@ import { TASKBAR_H, useWindows } from "../../store/windows";
 import { openMenu, type MenuItem } from "./ContextMenu";
 import {
   MY_COMPUTER,
+  SEARCH,
   SORT_LABELS,
+  createShortcuts,
+  displayName,
   dropInto,
   emptyBin,
   endDrag,
@@ -19,6 +23,7 @@ import {
   openFolder,
   openNode,
   paste,
+  showProperties,
   sortNodes,
   startDrag,
   useClipboard,
@@ -29,6 +34,12 @@ import { RenameBox } from "./RenameBox";
 import { Icon, cls } from "../../lib/ui";
 
 const CELL = 75; // square grid cells, px
+
+/** Auto Arrange: the same order, column by column, with no gaps. */
+function pack(cells: Record<string, Cell>, rows: number) {
+  const order = Object.entries(cells).sort(([, a], [, b]) => a.x - b.x || a.y - b.y);
+  return Object.fromEntries(order.map(([id], i) => [id, { x: Math.floor(i / rows), y: i % rows }]));
+}
 
 const NONE: string[] = [];
 const onResize = (cb: () => void) => {
@@ -54,7 +65,9 @@ const systemItems = (binFull: boolean): Item[] => [
 
 export function Desktop() {
   const nodes = useFs((s) => s.nodes);
-  const iconPos = useSettings((s) => s.iconPos);
+  const { iconPos, autoArrange, showIcons } = useSettings(
+    useShallow((s) => ({ iconPos: s.iconPos, autoArrange: s.autoArrange, showIcons: s.showIcons, ext: s.hideExt })),
+  );
   const cut = useClipboard((s) => (s.cut ? s.ids : NONE));
   const rows = useSyncExternalStore(onResize, () => Math.max(1, Math.floor((innerHeight - TASKBAR_H) / CELL)));
   const [sel, setSel] = useState<string[]>([]);
@@ -62,18 +75,20 @@ export function Desktop() {
   const [band, setBand] = useState<{ left: number; top: number; width: number; height: number } | null>(null);
 
   const binFull = childrenOf(nodes, BIN).length > 0;
-  const items = [
+  const all = [
     ...systemItems(binFull),
     ...childrenOf(nodes, DESKTOP).map((n): Item => ({
       id: n.id,
-      label: n.name,
+      label: displayName(n),
       icon: iconFor(n),
       node: n,
       folder: n.type === "folder" ? n.id : undefined,
     })),
   ];
+  const items = showIcons ? all : [];
   const ids = items.map((i) => i.id);
-  const cells = layout(ids, iconPos, rows);
+  const placed = layout(ids, iconPos, rows);
+  const cells = autoArrange ? pack(placed, rows) : placed;
   const fsSel = sel.filter((id) => nodes[id]?.parentId === DESKTOP);
   const clampCell = (x: number, y: number): Cell => ({ x: Math.max(0, x), y: Math.min(rows - 1, Math.max(0, y)) });
   const cellAt = (x: number, y: number) => clampCell(Math.floor(x / CELL), Math.floor(y / CELL));
@@ -98,15 +113,37 @@ export function Desktop() {
     ];
     savePos(Object.fromEntries(order.map((id, i) => [id, { x: Math.floor(i / rows), y: i % rows }])));
   };
+  const { update } = useSettings.getState();
   const deskMenu = (at: Cell): MenuItem[] => [
     {
       label: "Arrange Icons By",
-      items: (Object.keys(SORT_LABELS) as SortKey[]).map((k) => ({ label: SORT_LABELS[k], onClick: () => arrange(k) })),
+      items: [
+        ...(Object.keys(SORT_LABELS) as SortKey[]).map((k) => ({
+          label: SORT_LABELS[k],
+          disabled: !showIcons,
+          onClick: () => arrange(k),
+        })),
+        "-",
+        {
+          label: "Auto Arrange",
+          checked: autoArrange,
+          disabled: !showIcons,
+          onClick: () => update({ autoArrange: !autoArrange, iconPos: cells }),
+        },
+        { label: "Align to Grid", checked: true, disabled: true },
+        "-",
+        { label: "Show Desktop Icons", checked: showIcons, onClick: () => update({ showIcons: !showIcons }) },
+      ],
     },
     // Refresh pins every icon where it is and forgets positions of deleted ones.
-    { label: "Refresh", onClick: () => useSettings.getState().update({ iconPos: cells }) },
+    { label: "Refresh", onClick: () => showIcons && update({ iconPos: cells }) },
     "-",
     { label: "Paste", disabled: !useClipboard.getState().ids.length, onClick: () => paste(DESKTOP) },
+    {
+      label: "Paste Shortcut",
+      disabled: !useClipboard.getState().ids.length,
+      onClick: () => createShortcuts(useClipboard.getState().ids, DESKTOP),
+    },
     "-",
     { label: "New", items: newItems((name, type) => createAt(at, name, type)) },
     "-",
@@ -115,8 +152,25 @@ export function Desktop() {
   const itemMenu = (it: Item, s: string[]): MenuItem[] => {
     const fsIds = s.filter((id) => nodes[id]);
     if (it.node) return nodeMenu(it.node, fsIds, () => setRenaming(it.id));
-    const empty: MenuItem[] = ["-", { label: "Empty Recycle Bin", disabled: !binFull, onClick: emptyBin }];
-    return [{ label: "Open", bold: true, onClick: () => open(it) }, ...(it.folder === BIN ? empty : [])];
+    const win = useWindows.getState();
+    const explore = { label: "Explore", onClick: () => win.open("explorer", { folderId: it.folder, page: "folders" }) };
+    const properties = (onClick: () => void): MenuItem[] => ["-", { label: "Properties", onClick }];
+    const first: MenuItem = { label: "Open", bold: true, onClick: () => open(it) };
+    if (it.folder === BIN)
+      return [
+        first,
+        explore,
+        { label: "Empty Recycle Bin", disabled: !binFull, onClick: emptyBin },
+        ...properties(() => showProperties(BIN)),
+      ];
+    if (!it.folder) return [{ ...first, label: "Open Home Page" }];
+    const search = { label: "Search...", onClick: () => win.open("explorer", { folderId: it.folder, page: SEARCH }) };
+    return [
+      first,
+      explore,
+      search,
+      ...properties(() => (it.folder === MY_COMPUTER ? win.open("sysdm") : showProperties(DOCS))),
+    ];
   };
 
   const startBand = (e: MouseEvent) => {

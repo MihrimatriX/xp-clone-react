@@ -1,0 +1,181 @@
+/* Luna's two other color schemes, from Display Properties > Appearance. Default (blue) is what everything else
+   describes; these only restate the colors. */
+.scheme-olive,
+.scheme-silver {
+  --frame:
+    inset -1px -1px var(--f1), inset 1px 1px var(--f2), inset -2px -2px var(--f2), inset 2px 2px var(--f3),
+    inset -3px -3px var(--f3), inset 3px 3px var(--f2);
+}
+.scheme-olive {
+  --select: #93a070;
+  --f1: #596b32;
+  --f2: #8ea05b;
+  --f3: #a5b578;
+}
+.scheme-silver {
+  --select: #9192a9;
+  --f1: #6c6c8c;
+  --f2: #a6a5c1;
+  --f3: #c9c9da;
+}
+:is(.scheme-olive, .scheme-silver) :is(.window, .msgbox, .file-dialog):not(.max) {
+  box-shadow: var(--frame);
+}
+:is(.scheme-olive, .scheme-silver) .window.inactive {
+  opacity: 1;
+  filter: saturate(0.6) brightness(1.06);
+}
+
+.scheme-olive :is(.title-bar, .window.inactive .title-bar) {
+  background: linear-gradient(#cbd6a6, #8a9f56 7%, #a5b87b 14%, #93a863 45%, #9cb06c 80%, #b5c68c 92%, #7d9148);
+  border-color: #7f9048;
+}
+.scheme-silver :is(.title-bar, .window.inactive .title-bar) {
+  background: linear-gradient(#fff, #d9dae6 6%, #f7f7fb 14%, #c5c6d8 45%, #d3d4e2 75%, #f2f2f8 90%, #a8a9c0);
+  border-color: #a6a5c1;
+}
+.scheme-silver .title-bar-text {
+  color: #0e1010;
+  text-shadow: 1px 1px #fff;
+}
+.scheme-silver .window.inactive .title-bar-text {
+  color: #8c8b9b;
+  text-shadow: none;
+}
+.scheme-olive .title-bar-controls button:not([aria-label="Close"]) {
+  filter: hue-rotate(-135deg) saturate(0.45);
+}
+.scheme-silver .title-bar-controls button:not([aria-label="Close"]) {
+  filter: saturate(0.18) brightness(1.15);
+}
+
+.scheme-olive .taskbar {
+  background: linear-gradient(
+    #5d6b35,
+    #a8b87a 4%,
+    #b8c78b 8%,
+    #98a869 16%,
+    #8b9b5b 30%,
+    #8f9f5f 55%,
+    #93a363 86%,
+    #7c8c4e 95%,
+    #65753a
+  );
+}
+.scheme-silver .taskbar {
+  background: linear-gradient(
+    #77778f,
+    #d5d6e5 4%,
+    #f0f0f7 8%,
+    #c4c5d8 16%,
+    #a9aac3 30%,
+    #aeafc7 55%,
+    #b5b6cc 86%,
+    #9495b0 95%,
+    #77778f
+  );
+}
+/* Only Olive Green has the orange Start button. */
+.scheme-olive .start-button {
+  --bg:
+    radial-gradient(ellipse 70% 60% at 25% 0%, rgb(255 255 255 / 0.25), transparent),
+    linear-gradient(#e39a4f, #d9813a 8%, #cf6d28 25%, #c86020 50%, #cc6625 85%, #a44b14);
+}
+.scheme-olive .task {
+  --bg: linear-gradient(#b9c790, #9dac6d 15%, #97a767 85%, #7f8f50);
+}
+.scheme-olive .task.current {
+  --bg: #6e7d42;
+}
+.scheme-silver .task {
+  --bg: linear-gradient(#fafafd, #d3d4e2 15%, #c6c7d9 85%, #a8a9c0);
+  color: #0e1010;
+}
+.scheme-silver .task.current {
+  --bg: #8f90ab;
+  color: #fff;
+}
+.scheme-olive .tray {
+  background: linear-gradient(#8f9f5f, #c3d197 5%, #cfdca6 10%, #b3c284 19%, #abba7b 63%, #b8c78a 90%, #8f9f5f);
+  border-left-color: #55632f;
+  box-shadow: inset 1px 0 1px #dfe9bd;
+}
+.scheme-silver .tray {
+  background: linear-gradient(#a6a7bf, #ececf4 5%, #f7f7fb 10%, #d6d7e4 19%, #cbccdd 63%, #dcdde9 90%, #a6a7bf);
+  border-left-color: #6c6c8c;
+  box-shadow: inset 1px 0 1px #fff;
+  color: #0e1010;
+}
+
+.scheme-olive .start-menu > header {
+  background: linear-gradient(#8a9f56, #a5b87b 12%, #93a863 45%, #9cb06c 80%, #b5c68c);
+}
+.scheme-olive .start-menu > footer {
+  background: linear-gradient(#b5c68c, #9cb06c 20%, #8a9f56 60%, #788c44);
+}
+.scheme-olive .start-menu {
+  background: #8a9f56;
+}
+.scheme-olive .start-right {
+  background: #e9edd6;
+  border-left-color: #c3cf9c;
+}
+.scheme-silver .start-menu > header {
+  background: linear-gradient(#9192a9, #b7b8cd 12%, #a3a4bc 45%, #b1b2c8 80%, #c9cada);
+}
+.scheme-silver .start-menu > footer {
+  background: linear-gradient(#c9cada, #b1b2c8 20%, #9b9cb6 60%, #85869f);
+}
+.scheme-silver .start-menu {
+  background: #a3a4bc;
+}
+.scheme-silver .start-right {
+  background: #e4e5f0;
+  border-left-color: #c4c5d8;
+}
+
+.scheme-olive :is(.taskpane, .search-pane, .security-main aside, .ua-main aside) {
+  background: linear-gradient(#ccd9ad, #a5bd84);
+}
+.scheme-olive .task-box header {
+  background: linear-gradient(90deg, #fffcec 25%, #e0e7b8);
+  color: #56662d;
+}
+.scheme-olive .task-box.special header {
+  background: linear-gradient(90deg, #77893f, #9aac5f);
+  color: #fff;
+}
+.scheme-olive .task-body {
+  background: #f6f6ec;
+}
+.scheme-olive :is(.task-link, .chevron) {
+  color: #56662d;
+}
+.scheme-olive .cp-view {
+  background: #a5bd84 linear-gradient(200deg, #b9cc98, #a5bd84 45%);
+}
+.scheme-silver :is(.taskpane, .search-pane, .security-main aside, .ua-main aside) {
+  background: linear-gradient(#c4c8d4, #b1b3c8);
+}
+.scheme-silver .task-box header {
+  background: linear-gradient(90deg, #fff 25%, #d6d7e0);
+  color: #3f3d3d;
+}
+.scheme-silver .task-box.special header {
+  background: linear-gradient(90deg, #77778f, #a4a5bd);
+  color: #fff;
+}
+.scheme-silver .task-body {
+  background: #f0f1f5;
+}
+.scheme-silver :is(.task-link, .chevron) {
+  color: #3f3d3d;
+}
+.scheme-silver .cp-view {
+  background: #9b9cb6 linear-gradient(200deg, #b1b2c8, #9b9cb6 45%);
+}
+:is(.scheme-olive, .scheme-silver) .special .chevron {
+  color: #fff;
+  background: rgb(255 255 255 / 0.25);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.5);
+}

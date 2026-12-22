@@ -1,0 +1,290 @@
+/* Tabbed dialogs and the controls they share. */
+.sheet {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 7px 0;
+  background: #ece9d8;
+}
+.sheet [role="tabpanel"] {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 13px;
+}
+.sheet [role="tabpanel"] p {
+  margin: 0;
+  line-height: 14px;
+}
+.sheet fieldset {
+  margin: 0;
+}
+.sheet .field-row {
+  gap: 6px;
+  margin: 4px 0 0;
+}
+.sheet .wide {
+  width: 100%;
+}
+.sheet .indent {
+  margin: 0 0 4px 19px;
+}
+.sheet .center {
+  text-align: center;
+}
+.sheet-buttons {
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 7px 0 8px;
+}
+.sheet-intro {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+.sheet-intro p {
+  align-self: center;
+}
+.sheet-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 6px;
+}
+/* Label and value side by side, as in every Properties window */
+.facts {
+  margin: 0;
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 9px 16px;
+  overflow-wrap: anywhere;
+}
+.facts > div {
+  display: contents;
+}
+.facts dd {
+  margin: 0;
+}
+.shortcut-page label {
+  margin: 9px 0;
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  align-items: center;
+}
+.shortcut-buttons {
+  margin-top: 14px;
+  display: flex;
+  gap: 6px;
+}
+.shortcut-buttons button {
+  min-width: 0;
+  flex: 1;
+}
+.list-box {
+  margin: 0;
+  padding: 1px;
+  list-style: none;
+  overflow-y: auto;
+  background: #fff;
+  border: 1px solid #7f9db9;
+  outline: none;
+}
+.list-box > li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 3px;
+  white-space: nowrap;
+}
+.list-box > li.selected {
+  background: var(--select);
+  color: #fff;
+}
+.sheet ul.list-box {
+  flex: 1;
+  min-height: 0;
+}
+.settings-list {
+  flex: 1;
+  padding: 6px;
+}
+.settings-list p {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.settings-list .field-row {
+  margin-left: 21px;
+}
+.option-group {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.slider {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.slider input {
+  width: 100%;
+}
+
+/* System */
+.sys-general {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 170px 1fr;
+  align-items: start;
+  gap: 16px;
+}
+.sys-general .xp-logo {
+  width: 170px;
+  height: auto;
+  margin-top: 24px;
+}
+.sys-general .xp-logo g {
+  fill: #1b1b1b;
+}
+.sys-general dl {
+  margin: 0;
+  line-height: 15px;
+}
+.sys-general dt {
+  margin-top: 12px;
+}
+.sys-general dd {
+  margin: 0 0 0 18px;
+}
+.device-manager .tree {
+  width: 380px;
+  max-width: 88vw;
+  height: 300px;
+  margin: 8px 8px 0;
+  background: #fff;
+  border: 1px solid #7f9db9;
+}
+
+/* Date and Time */
+.date-time {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.date-time fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.date-row {
+  display: flex;
+  gap: 8px;
+}
+.date-row select {
+  flex: 1;
+  min-width: 0;
+}
+.date-row input {
+  width: 58px;
+}
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  padding: 2px;
+  text-align: center;
+  line-height: 16px;
+  background: #fff;
+  border: 1px solid #7f9db9;
+}
+.calendar b {
+  margin-bottom: 3px;
+  font-weight: normal;
+  color: #d8e4f8;
+  background: #7a96df;
+}
+.calendar .selected {
+  color: #fff;
+  background: #0a246a;
+}
+.clock-face {
+  width: 122px;
+  height: 122px;
+  align-self: center;
+}
+.sheet .time-field {
+  width: 88px;
+  align-self: center;
+  text-align: center;
+}
+.zone-map {
+  flex: 1;
+  background: #1d4fa0 url("../assets/wallpapers/world.svg") center / cover no-repeat;
+  border: 1px solid #7f9db9;
+}
+.sheet .sync-result {
+  min-height: 30px;
+  margin-top: 10px;
+}
+
+/* File and drive properties */
+.file-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.file-heading input {
+  flex: 1;
+}
+.drive-space {
+  width: 100%;
+  border-spacing: 4px 5px;
+}
+.drive-space td:nth-child(n + 3) {
+  text-align: right;
+}
+.swatch {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border: 1px solid #000;
+}
+.drive-pie {
+  width: 180px;
+  align-self: center;
+}
+
+/* Local Area Connection Status, Windows Firewall */
+.lan-status {
+  width: 300px;
+  padding: 12px 12px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.lan-status .facts {
+  grid-template-columns: 1fr max-content;
+}
+.lan-activity {
+  display: grid;
+  grid-template-columns: 1fr 60px 1fr;
+  place-items: center;
+  gap: 6px;
+}
+.firewall {
+  width: 360px;
+  max-width: 88vw;
+  padding: 12px 14px 0;
+}
+.firewall p {
+  margin: 0 0 10px;
+}
+.firewall .indent {
+  margin-left: 19px;
+}

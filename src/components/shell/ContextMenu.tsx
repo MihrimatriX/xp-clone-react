@@ -9,11 +9,15 @@ export type MenuItem =
       onClick?: () => void;
       items?: MenuItem[];
       icon?: string;
+      swatch?: string; // a color square in place of the icon
       hint?: string; // shortcut text, e.g. "Ctrl+S"
       checked?: boolean | "radio";
       disabled?: boolean;
       bold?: boolean;
     };
+
+/** Screens too small for the Start menu as it is; the same rule is in global.css. */
+const COMPACT = "(max-width: 640px), (max-height: 560px)";
 
 /** Calls `close` on a mousedown outside `ref` or on Escape. Shared by menus, menu bars and the Start menu. */
 export function useDismiss(ref: RefObject<HTMLElement | null>, close: () => void, active = true) {
@@ -50,10 +54,21 @@ export function MenuList({
   // Keep menus on screen like XP: submenus flip to the left, top-level menus slide back in.
   useLayoutEffect(() => {
     const el = ref.current!,
-      r = el.getBoundingClientRect();
+      r = el.getBoundingClientRect(),
+      zoom = el.currentCSSZoom || 1; // a dialog shrunk to fit a small screen measures in its own pixels
+    if (nested && el.closest(".start-menu") && matchMedia(COMPACT).matches) {
+      // The Start menu scrolls there, which would cut its submenus off: they are laid over it instead.
+      const from = el.parentElement!.getBoundingClientRect();
+      const left = [from.right, from.left - r.width].find((x) => x >= 0 && x + r.width <= innerWidth);
+      const top = Math.max(0, Math.min(from.top, innerHeight - r.height));
+      el.style.cssText = `position: fixed; bottom: auto; left: ${left ?? Math.max(0, innerWidth - r.width)}px;
+        top: ${top}px !important; max-height: 100%; overflow-y: ${r.height > innerHeight ? "auto" : "visible"}`;
+      return;
+    }
     if (r.right > innerWidth)
-      el.style.left = nested ? `${3 - r.width}px` : `${el.offsetLeft - (r.right - innerWidth)}px`;
-    if (r.bottom > innerHeight) el.style.top = `${el.offsetTop - (r.bottom - innerHeight)}px`;
+      el.style.left = nested ? `${3 - r.width / zoom}px` : `${el.offsetLeft - (r.right - innerWidth) / zoom}px`;
+    if (r.bottom > innerHeight) el.style.top = `${el.offsetTop - Math.min(r.top, r.bottom - innerHeight) / zoom}px`;
+    if (r.height > innerHeight) Object.assign(el.style, { maxHeight: `${innerHeight / zoom}px`, overflowY: "auto" });
   }, [nested]);
   return (
     <ul ref={ref} className="menu" style={style}>
@@ -72,6 +87,7 @@ export function MenuList({
             onMouseEnter={() => setOpen(i)}
             onClick={(e) => {
               e.stopPropagation();
+              setOpen(i);
               if (!it.disabled && !it.items) {
                 onPick();
                 it.onClick?.();
@@ -80,6 +96,7 @@ export function MenuList({
           >
             <span className="mark">
               {it.checked === "radio" ? "●" : it.checked ? "✔" : it.icon && <Icon name={it.icon} />}
+              {it.swatch && <i className="swatch" style={{ background: it.swatch }} />}
             </span>
             <span className="label">{it.label}</span>
             {it.hint && <span className="hint">{it.hint}</span>}

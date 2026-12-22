@@ -1,36 +1,419 @@
-.control-panel {
+/* Control Panel's Category View, and the full-window control panels: Add or Remove Programs, Security Center, User Accounts. */
+.cp-view {
+  flex: 1;
+  min-width: 0;
+  padding: 18px 26px;
+  box-sizing: border-box;
+  overflow: auto;
+  outline: none;
+  color: #fff;
+  background: #6375d6 linear-gradient(200deg, #7d93e4, #6375d6 45%);
+}
+.cp-view h1,
+.user-accounts h1 {
+  margin: 0 0 16px;
+  font:
+    20px "Franklin Gothic Medium",
+    Tahoma,
+    sans-serif;
+  color: #d6dff7;
+}
+.cp-view h1:not(:first-child) {
+  margin-top: 26px;
+}
+.cp-categories {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 14px 20px;
+}
+.cp-category {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: bold;
+  white-space: normal;
+  line-height: 14px;
+  cursor: pointer;
+}
+.cp-category:hover span,
+.cp-tasks button:hover {
+  text-decoration: underline;
+}
+.cp-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: -4px 0 18px;
+  padding-bottom: 8px;
+  font:
+    bold 14px Tahoma,
+    sans-serif;
+  background: linear-gradient(90deg, #fff, transparent) bottom / 100% 1px no-repeat;
+}
+.cp-tasks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.cp-tasks button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/* ---------- Add or Remove Programs ---------- */
+.appwiz {
   flex: 1;
   min-height: 0;
   display: flex;
-  background: #fff;
+  background: #ece9d8;
 }
-.cp-items {
-  flex: 1;
-  padding: 12px;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  align-content: start;
-  gap: 8px;
-  overflow: auto;
-}
-.cp-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
+.appwiz nav {
+  width: 92px;
+  flex: none;
   padding: 6px;
-  border: 1px solid transparent;
-}
-.cp-item:focus {
-  --bg: #e8eefa;
-  border-color: #a9bde3;
-}
-.cp-item span {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
+  background: #fff;
+  border-right: 1px solid #aca899;
 }
-.cp-item small {
-  color: #666;
-  font-size: 11px;
+.appwiz nav button {
+  padding: 8px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+  border: 1px solid transparent;
+}
+.appwiz nav button:hover {
+  border-color: #aca899;
+}
+.appwiz nav button.on {
+  border-color: #316ac5;
+  --bg: #c1d2ee;
+}
+.appwiz-page {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 10px 0;
+}
+.appwiz-page > header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.appwiz-page > header span {
+  flex: 1;
+}
+.program-list {
+  flex: 1;
+}
+.program-list > li {
+  position: relative;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 5px 8px;
   white-space: normal;
+}
+.program-list > li + li {
+  border-top: 1px solid #ece9d8;
+}
+.program-list > li.selected {
+  padding-bottom: 36px;
+}
+.program-list > li > div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.program-list dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: max-content max-content;
+  gap: 4px 10px;
+  text-align: right;
+}
+.program-list dd {
+  margin: 0;
+  min-width: 62px;
+}
+.program-list button {
+  position: absolute;
+  right: 8px;
+  bottom: 6px;
+}
+.appwiz-add {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 12px 6px;
+}
+.appwiz-add section {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  gap: 8px 12px;
+}
+.appwiz-add p {
+  margin: 0;
+  line-height: 15px;
+}
+.appwiz-add button {
+  grid-column: 2;
+  justify-self: end;
+}
+.appwiz-defaults {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.appwiz-defaults > p {
+  margin: 0;
+  line-height: 14px;
+}
+.appwiz-defaults .list-box {
+  flex: 1;
+  padding: 0;
+}
+.appwiz-defaults .config {
+  padding: 8px 10px;
+  border-bottom: 1px solid #ece9d8;
+}
+.appwiz-defaults .config.on {
+  background: #eef3fb;
+}
+.appwiz-defaults .config p {
+  margin: 6px 0 2px 19px;
+}
+
+/* ---------- Security Center ---------- */
+.security-center {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #6375d6;
+}
+.security-center > header {
+  flex: none;
+  padding: 9px 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #fff;
+  background: linear-gradient(90deg, #00309c, #3c6fd8);
+  border-bottom: 2px solid;
+  border-image: linear-gradient(90deg, #f99736, #ffc56b, transparent) 1;
+}
+.security-center h1 {
+  margin: 0;
+  font:
+    22px "Franklin Gothic Medium",
+    Tahoma,
+    sans-serif;
+}
+.security-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.security-main aside {
+  width: 180px;
+  flex: none;
+  padding: 14px 12px;
+  box-sizing: border-box;
+  background: linear-gradient(#7ba2e7, #6375d6);
+}
+.security-main aside section {
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  background: #d6dff7;
+  border: 1px solid #fff;
+  border-radius: 4px;
+}
+.security-main h2 {
+  margin: 0;
+  font:
+    bold 11px Tahoma,
+    sans-serif;
+  color: #215dc6;
+}
+.security-main article {
+  flex: 1;
+  min-width: 0;
+  padding: 14px 18px;
+  overflow: auto;
+  background: #fff;
+}
+.security-main article > h2 {
+  font-size: 13px;
+}
+.security-main article > p {
+  margin: 6px 0 12px;
+  line-height: 15px;
+}
+.essential {
+  margin-bottom: 7px;
+  border: 1px solid #7a96df;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.essential > header {
+  height: 26px;
+  padding: 0 6px 0 9px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #fff;
+  cursor: pointer;
+  background: linear-gradient(90deg, #00309c, #3c6fd8);
+}
+.essential .state {
+  margin-left: auto;
+  padding: 0 0 0 17px;
+  font-weight: bold;
+  background: radial-gradient(circle at 5px 50%, #b6ff9a, #35b51f 5px, transparent 5.5px);
+}
+.essential.bad .state {
+  background: radial-gradient(circle at 5px 50%, #ff9b86, #d81e05 5px, transparent 5.5px);
+}
+.essential > div {
+  padding: 10px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: flex-end;
+  gap: 14px;
+  background: #eff3ff;
+}
+.essential p {
+  flex: 1 1 180px;
+  margin: 0;
+  line-height: 15px;
+}
+.security-links {
+  margin-top: 10px;
+  display: flex;
+  gap: 40px;
+}
+.security-links .task-link {
+  align-items: center;
+}
+
+/* ---------- User Accounts ---------- */
+.user-accounts {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ua-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.ua-main aside {
+  width: 170px;
+  flex: none;
+  padding: 16px 14px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  background: linear-gradient(#7ba2e7, #6375d6);
+}
+.ua-main aside h2 {
+  margin: 0;
+  font:
+    bold 11px Tahoma,
+    sans-serif;
+  color: #fff;
+}
+.ua-main aside .task-link {
+  color: #fff;
+}
+.ua-main article {
+  flex: 1;
+  min-width: 0;
+  padding: 20px 24px;
+  overflow: auto;
+  background: #fff linear-gradient(90deg, #e9effb, #fff 40%);
+}
+.user-accounts h1 {
+  color: #375aa8;
+}
+.user-accounts h1:not(:first-child) {
+  margin-top: 28px;
+}
+.user-accounts .cp-heading {
+  color: #375aa8;
+  background-image: linear-gradient(90deg, #7a96df, transparent);
+}
+.user-accounts .cp-tasks button {
+  font-weight: normal;
+  color: #215dc6;
+}
+.account {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+}
+.account .ico {
+  border: 2px solid #7a96df;
+  border-radius: 4px;
+}
+.account-link:hover {
+  --bg: #d6dff7;
+}
+.account-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+}
+.picture-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+.pictures {
+  flex: 1;
+  max-width: 220px;
+  padding: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pictures button {
+  display: flex;
+  padding: 3px;
+}
+.pictures button.on {
+  --bg: var(--select);
+}
+.user-accounts input[type="text"] {
+  display: block;
+  width: 230px;
+  margin: 6px 0 12px;
+}
+.user-accounts article p {
+  margin: 0 0 14px;
+}
+.user-accounts .sheet-buttons {
+  margin-top: 26px;
 }

@@ -1,18 +1,33 @@
 import type { DragEvent, KeyboardEvent } from "react";
 import { create } from "zustand";
+import { diskUsed, DISK_SIZE, formatBytes } from "./machine";
+import { insertDisk, isVirtual } from "./places";
 import { appForExt, appToEdit, apps } from "./registry";
-import { BIN, ROOT, childrenOf, extOf, resolvePath, useFs, type FsNode } from "../store/fs";
+import {
+  BIN,
+  DESKTOP,
+  DOCS,
+  ROOT,
+  SHARED,
+  childrenOf,
+  extOf,
+  findChild,
+  resolvePath,
+  useFs,
+  type FsNode,
+} from "../store/fs";
 import { FOLDER_ICONS } from "../store/seed";
 import { useSettings } from "../store/settings";
 import { useWindows, type WinProps } from "../store/windows";
 import type { MenuItem } from "../components/shell/ContextMenu";
 import { confirmBox, msgBox } from "../components/shell/MessageBox";
 
-export const MY_COMPUTER = "mycomputer"; // virtual folder: Explorer lists the drives here
+export { CONTROL, MY_COMPUTER, NETPLACES, NETWORK, PRINTERS, SEARCH } from "./places";
 const fs = () => useFs.getState();
 const open = (appId: string, props?: WinProps) => useWindows.getState().open(appId, props);
 
 const TYPES: Record<string, string> = {
+  exe: "Application",
   txt: "Text Document",
   log: "Text Document",
   ini: "Configuration Settings",
@@ -28,6 +43,7 @@ const TYPES: Record<string, string> = {
   mp3: "MP3 Audio",
   wav: "Wave Sound",
   ogg: "OGG Audio",
+  lnk: "Shortcut",
 };
 // Document icons by the app that opens them.
 const FILE_ICONS: Record<string, string> = {
@@ -36,11 +52,24 @@ const FILE_ICONS: Record<string, string> = {
   wordpad: "file-doc",
   wmplayer: "file-music",
 };
-export function iconFor(n: FsNode) {
+export const isShortcut = (n: FsNode) => n.type === "file" && extOf(n.name) === "lnk";
+/** What a shortcut points at. It holds the id, so moving or renaming the target doesn't break it. */
+export const targetOf = (n: FsNode): FsNode | undefined => fs().nodes[n.content];
+const programOf = (n: FsNode) => n.name.slice(0, -4).toLowerCase(); // "calc.exe" runs the app "calc"
+/** The icon's name; a shortcut's also carries the class that draws the little arrow. */
+export function iconFor(n: FsNode): string {
+  if (isVirtual(n)) return n.icon;
+  if (isShortcut(n)) {
+    const target = targetOf(n);
+    return `${target && !isShortcut(target) ? iconFor(target) : "file"} shortcut`;
+  }
+  if (n.type === "file" && extOf(n.name) === "exe") return apps[programOf(n)]?.icon ?? "app";
+  if (n.type === "file" && ["ini", "bat"].includes(extOf(n.name))) return "file-ini";
   const app = n.type === "file" && appForExt(extOf(n.name))?.id;
   return FOLDER_ICONS[n.id] ?? (n.type === "folder" ? "folder" : (FILE_ICONS[app || ""] ?? "file"));
 }
 export function typeOf(n: FsNode) {
+  if (isVirtual(n)) return n.kind;
   const ext = extOf(n.name);
   return n.id === ROOT
     ? "Local Disk"
@@ -50,13 +79,28 @@ export function typeOf(n: FsNode) {
         ? "File Folder"
         : (TYPES[ext] ?? (ext ? `${ext.toUpperCase()} File` : "File"));
 }
-export const sizeOf = (n: FsNode) => (n.type === "file" ? `${Math.ceil(n.content.length / 1024)} KB` : "");
+export const sizeOf = (n: FsNode) =>
+  n.type === "file" && !isVirtual(n) ? `${Math.ceil(n.content.length / 1024).toLocaleString("en-US")} KB` : "";
+/**
+ * A file's name as Explorer shows it: known extensions stay hidden unless Folder Options says otherwise.
+ * A shortcut never shows its own.
+ */
+export const displayName = (n: FsNode) =>
+  isShortcut(n) || (n.type === "file" && useSettings.getState().hideExt && TYPES[extOf(n.name)])
+    ? n.name.replace(/\.[^.]*$/, "")
+    : n.name;
+export const driveSpace = () => {
+  const used = diskUsed(fs().nodes);
+  return { used, free: DISK_SIZE - used, total: DISK_SIZE, text: `Free Space: ${formatBytes(DISK_SIZE - used)}` };
+};
 export const dateOf = (t: number) =>
   new Date(t).toLocaleString("en-US", { dateStyle: "short", timeStyle: "short" }).replace(",", "");
 
 export const newItems = (create: (name: string, type: FsNode["type"]) => void): MenuItem[] => [
   { label: "Folder", icon: "folder", onClick: () => create("New Folder", "folder") },
   "-",
+  { label: "Bitmap Image", icon: "file-img", onClick: () => create("New Bitmap Image.bmp", "file") },
+  { label: "Rich Text Document", icon: "file-doc", onClick: () => create("New Rich Text Document.rtf", "file") },
   { label: "Text Document", icon: "file-txt", onClick: () => create("New Text Document.txt", "file") },
 ];
 
@@ -76,7 +120,12 @@ export function sortNodes(list: FsNode[], key: SortKey, desc = false) {
 
 export const openFolder = (folderId: string) => open("explorer", { folderId });
 export function openNode(n: FsNode) {
+  if (isVirtual(n)) return n.run();
+  if (isShortcut(n)) return void followShortcut(n);
   if (n.type === "folder") return openFolder(n.id);
+  if (extOf(n.name) === "exe" && run(programOf(n))) return;
+  const { recentDocs, update } = useSettings.getState();
+  update({ recentDocs: [n.id, ...recentDocs.filter((id) => id !== n.id)].slice(0, 15) });
   const app = appForExt(extOf(n.name));
   if (app) open(app.id, { fileId: n.id });
   else
@@ -86,12 +135,42 @@ export function openNode(n: FsNode) {
     );
 }
 
+async function followShortcut(n: FsNode) {
+  const target = targetOf(n);
+  if (target && target.parentId !== BIN) return openNode(target);
+  const text = `The item that the shortcut '${displayName(n)}' refers to has been changed or moved, so this shortcut will no longer work properly.\n\nDo you want to delete this shortcut?`;
+  if (await confirmBox(text, "Problem with Shortcut", "warning"))
+    attempt("Error Deleting File", () => fs().remove([n.id]));
+}
+/** "Create Shortcut", "Paste Shortcut" and "Send To > Desktop". A shortcut to a shortcut is just a copy of it. */
+export const createShortcuts = (ids: string[], to: string) =>
+  attempt("Unable to Create Shortcut", () => {
+    for (const id of ids) {
+      const n = fs().nodes[id];
+      if (!n) continue;
+      const shown = displayName(n).replace(/[\\/:*?"<>|]/g, ""); // "Local Disk (C:)"
+      let name = `Shortcut to ${shown}.lnk`;
+      for (let i = 2; findChild(fs().nodes, to, name); i++) name = `Shortcut (${i}) to ${shown}.lnk`;
+      fs().create(to, name, "file", isShortcut(n) ? n.content : n.id);
+    }
+  });
+
+// Other names the same programs answer to in Start > Run.
+const ALIASES: Record<string, string> = {
+  desk: "display",
+  pbrush: "mspaint",
+  write: "wordpad",
+  sndvol32: "mmsys",
+  msinfo32: "sysdm",
+};
+
 /** Opens an app name, URL or path — what Start > Run and `start` in Command Prompt accept. */
 export function run(command: string) {
   const c = command.trim(),
-    id = c.toLowerCase();
+    typed = c.toLowerCase().replace(/\.(exe|cpl|msc)$/, ""),
+    id = ALIASES[typed] ?? typed;
   const node = fs().nodes[resolvePath(fs().nodes, c) ?? ""];
-  if (apps[id]) open(id);
+  if (apps[id] && !apps[id].internal) open(id);
   else if (/^(https?:\/\/|www\.)/i.test(c) && apps.iexplore) open("iexplore", { url: c });
   else if (node) openNode(node);
   else return false;
@@ -121,6 +200,9 @@ export const renameNode = (id: string, name: string) =>
   attempt("Error Renaming File or Folder", () => fs().rename(id, name));
 export const moveNodes = (ids: string[], to: string) =>
   attempt("Error Moving File or Folder", () => (to === BIN ? fs().remove(ids) : fs().move(ids, to)));
+/** "Copy this file" and "Move this file" in the task pane, after the user picked a folder. */
+export const copyNodes = (ids: string[], to: string) =>
+  attempt("Error Copying File or Folder", () => void fs().copy(ids, to));
 export function paste(to: string) {
   const { ids, cut } = useClipboard.getState();
   if (!ids.length) return;
@@ -135,7 +217,7 @@ export async function deleteNodes(ids: string[]) {
   if (!first) return;
   const many = ids.length > 1,
     folder = !many && first.type === "folder";
-  const what = many ? `these ${ids.length} items` : `'${first.name}'`;
+  const what = many ? `these ${ids.length} items` : `'${isShortcut(first) ? displayName(first) : first.name}'`;
   const text =
     first.parentId === BIN
       ? `Are you sure you want to delete ${what}?`
@@ -164,13 +246,21 @@ export function setWallpaper(n: FsNode) {
   useSettings.getState().update({ wallpaper: n.name, wallpaperImage: n.content, wallpaperPos: "stretch" });
 }
 
+export function showProperties(fileId: string) {
+  const n = fs().nodes[fileId];
+  open("fileprops", { fileId, page: n && isShortcut(n) ? "Shortcut" : undefined });
+}
+
 /** Right-click menu for files and folders, shared by the desktop and Explorer. */
 export function nodeMenu(n: FsNode, sel: string[], rename: () => void): MenuItem[] {
+  if (isVirtual(n)) return [{ label: "Open", bold: true, onClick: n.run }];
   if (n.parentId === BIN)
     return [
       { label: "Restore", bold: true, onClick: () => fs().restore(sel) },
       "-",
       { label: "Delete", onClick: () => deleteNodes(sel) },
+      "-",
+      { label: "Properties", onClick: () => showProperties(n.id) },
     ];
   return [
     {
@@ -178,7 +268,22 @@ export function nodeMenu(n: FsNode, sel: string[], rename: () => void): MenuItem
       bold: true,
       onClick: () => sel.map((id) => fs().nodes[id]).forEach((x) => x && openNode(x)),
     },
+    ...(n.type === "folder"
+      ? [{ label: "Explore", onClick: () => open("explorer", { folderId: n.id, page: "folders" }) }]
+      : []),
     ...editItems(n),
+    "-",
+    {
+      label: "Send To",
+      items: [
+        { label: "Desktop (create shortcut)", icon: "desktop", onClick: () => createShortcuts(sel, DESKTOP) },
+        { label: "My Documents", icon: "documents", onClick: () => copyNodes(sel, DOCS) },
+        { label: "Shared Documents", icon: "folder-shared", onClick: () => copyNodes(sel, SHARED) },
+        "-",
+        { label: "3½ Floppy (A:)", icon: "floppy", onClick: () => insertDisk("A") },
+        { label: "CD Drive (D:)", icon: "cdrom", onClick: () => insertDisk("D") },
+      ],
+    },
     "-",
     { label: "Cut", onClick: () => useClipboard.setState({ ids: sel, cut: true }) },
     { label: "Copy", onClick: () => useClipboard.setState({ ids: sel, cut: false }) },
@@ -186,8 +291,11 @@ export function nodeMenu(n: FsNode, sel: string[], rename: () => void): MenuItem
       ? [{ label: "Paste", disabled: !useClipboard.getState().ids.length, onClick: () => paste(n.id) }]
       : []),
     "-",
+    { label: "Create Shortcut", onClick: () => createShortcuts(sel, n.parentId ?? DESKTOP) },
     { label: "Delete", onClick: () => deleteNodes(sel) },
     { label: "Rename", disabled: sel.length > 1, onClick: rename },
+    "-",
+    { label: "Properties", onClick: () => showProperties(n.id) },
   ];
 }
 

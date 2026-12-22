@@ -6,6 +6,7 @@ export const INITIAL = {
   op: null as string | null, // pending + - * /
   operand: 0, // right operand remembered for repeated "="
   fresh: true, // the next digit starts a new number
+  opened: false, // last key was + - * /: another one replaces it
   repeat: false, // last key was "=" (or a digit after it)
   memory: 0,
   error: false,
@@ -13,8 +14,16 @@ export const INITIAL = {
 type Calc = typeof INITIAL;
 
 // Doubles carry ~15 significant digits; rounding there hides float noise like 0.1 + 0.2.
-const fmt = (n: number) => String(parseFloat(n.toPrecision(15)));
-const DIV_ZERO = "Cannot divide by zero.";
+export const fmt = (n: number) => String(parseFloat(n.toPrecision(15)));
+export const DIV_ZERO = "Cannot divide by zero.";
+export const INVALID = "Invalid input for function.";
+/** The display as XP writes it: always with a decimal point ("0."), digits in groups when asked to. */
+export function shown(display: string, [size, separator]: [number, string] = [3, ","], grouping = false, point = true) {
+  const [, int = "", frac = "", exp = ""] = /^(-?[0-9A-F]+)(?:\.(\d*))?(e.*)?$/.exec(display) ?? [];
+  if (!int) return display; // an error message
+  const digits = grouping ? int.replace(new RegExp(`\\B(?=(?:[0-9A-F]{${size}})+$)`, "g"), separator) : int;
+  return point ? `${digits}.${frac}${exp}` : digits;
+}
 
 function compute(s: Calc, a: number, op: string, b: number, extra: Partial<Calc>): Calc {
   if (op === "/" && b === 0) return fail(s, DIV_ZERO);
@@ -24,6 +33,11 @@ function compute(s: Calc, a: number, op: string, b: number, extra: Partial<Calc>
 const fail = (s: Calc, message: string): Calc => ({ ...INITIAL, memory: s.memory, display: message, error: true });
 
 export function press(s: Calc, key: string): Calc {
+  const next = step(s, key);
+  const opened = /^[-+*/]$/.test(key) && !next.error;
+  return next.opened === opened ? next : { ...next, opened };
+}
+function step(s: Calc, key: string): Calc {
   const digit = /^[0-9]$/.test(key);
   if (s.error) {
     if (!digit && key !== "." && key !== "C" && key !== "CE") return s; // XP waits for a clear or a new number
@@ -53,7 +67,7 @@ export function press(s: Calc, key: string): Calc {
         display: cur === 0 ? s.display : s.display.startsWith("-") ? s.display.slice(1) : "-" + s.display,
       };
     case "sqrt":
-      return cur < 0 ? fail(s, "Invalid input for function.") : { ...s, display: fmt(Math.sqrt(cur)), fresh: true };
+      return cur < 0 ? fail(s, INVALID) : { ...s, display: fmt(Math.sqrt(cur)), fresh: true };
     case "recip":
       return cur === 0 ? fail(s, DIV_ZERO) : { ...s, display: fmt(1 / cur), fresh: true };
     case "%":
@@ -75,7 +89,7 @@ export function press(s: Calc, key: string): Calc {
     case "-":
     case "*":
     case "/":
-      if (s.op && !s.fresh && !s.repeat) return compute(s, s.acc, s.op, cur, { op: key });
+      if (s.op && !s.opened && !s.repeat) return compute(s, s.acc, s.op, cur, { op: key });
       return { ...s, acc: cur, op: key, fresh: true, repeat: false };
   }
   return s;

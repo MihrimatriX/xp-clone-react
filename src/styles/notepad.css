@@ -11,16 +11,17 @@
   margin: 0;
   padding: 2px 4px;
   resize: none;
-  border: 1px solid #7f9db9;
+  border: 0;
   border-radius: 0;
   box-shadow: none;
-  font:
-    13px/1.25 "Lucida Console",
-    Consolas,
-    monospace;
+  line-height: 1.25;
+  overflow: scroll;
   color: #000;
   outline: none;
   user-select: text;
+}
+.notepad textarea[wrap="soft"] {
+  overflow-x: hidden;
 }
 .notepad .status-bar-field:last-child {
   flex: none;

@@ -17,7 +17,7 @@ for (const [id, title] of APPS) {
     const win = windowTitled(page, title);
     await expect(win).toBeVisible();
     await expect(page.locator(".task", { hasText: title })).toBeVisible();
-    await win.getByRole("button", { name: "Close" }).click();
+    await win.locator(".title-bar").first().getByRole("button", { name: "Close" }).click();
     await expect(win).toHaveCount(0);
     expect(errors).toEqual([]);
   });

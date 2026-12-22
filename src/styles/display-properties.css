@@ -1,17 +1,5 @@
-.display-props {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  padding: 8px 8px 0;
-  background: #ece9d8;
-}
 .display-props [role="tabpanel"] {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-  padding: 14px 12px 12px;
+  gap: 10px;
 }
 /* The little CRT the preview sits in. */
 .monitor {
@@ -57,65 +45,17 @@
   border: 1px solid;
   border-color: #7a7666 #fff #fff #7a7666;
 }
-.mini-saver {
-  width: 100%;
-  height: 100%;
-  position: relative;
-}
-.mini-saver.starfield {
-  background:
-    radial-gradient(1px 1px at 20% 30%, #fff 99%, transparent),
-    radial-gradient(1px 1px at 70% 20%, #fff 99%, transparent),
-    radial-gradient(1.5px 1.5px at 45% 65%, #fff 99%, transparent),
-    radial-gradient(1px 1px at 85% 75%, #ddd 99%, transparent),
-    radial-gradient(1px 1px at 10% 80%, #bbb 99%, transparent),
-    radial-gradient(2px 2px at 60% 45%, #fff 99%, transparent), #000;
-}
-.mini-saver.marquee span {
-  position: absolute;
-  top: 45%;
-  white-space: nowrap;
-  color: #fff;
-  font-size: 11px;
-  animation: mini-marquee 4s linear infinite;
-}
-@keyframes mini-marquee {
-  from {
-    left: 100%;
-  }
-  to {
-    left: -60%;
-  }
-}
-.dp-desktop > label {
-  display: block;
-  margin-bottom: 4px;
+.monitor {
+  margin-bottom: 14px;
 }
 .dp-row {
+  margin-top: 4px;
   display: flex;
   gap: 10px;
 }
-.dp-list {
+.dp-row .list-box {
   flex: 1;
   height: 112px;
-  margin: 0;
-  padding: 1px;
-  list-style: none;
-  overflow-y: auto;
-  background: #fff;
-  border: 1px solid #7f9db9;
-  outline: none;
-}
-.dp-list li {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 1px 3px;
-  white-space: nowrap;
-}
-.dp-list li.selected {
-  background: var(--select);
-  color: #fff;
 }
 .dp-side {
   width: 92px;
@@ -127,12 +67,19 @@
   min-width: 0;
   margin-bottom: 8px;
 }
-.dp-side input[type="color"] {
+.dp-side #dp-color {
   width: 60px;
-  height: 22px;
-  padding: 0 2px;
+  height: 23px;
+  padding: 3px 14px 3px 3px;
+  background-image: linear-gradient(#000, #000);
+  background-size: 0 0;
 }
-.dp-saver .field-row {
+#dp-color i {
+  display: block;
+  height: 13px;
+  border: 1px solid #808080;
+}
+.sheet .dp-saver .field-row {
   gap: 6px;
   margin-top: 6px;
 }
@@ -146,7 +93,119 @@
 .dp-saver input[type="number"] {
   width: 48px;
 }
-.dp-buttons {
-  justify-content: flex-end;
-  padding: 8px 0 10px;
+.dp-saver .field-row .field-row {
+  margin: 0 0 0 12px;
+}
+/* The dialogs behind the Settings button */
+.saver-box .box-form {
+  width: 360px;
+}
+.saver-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.saver-box :is(.wide, .slider, .slider input) {
+  width: 100%;
+  box-sizing: border-box;
+}
+.saver-box .slider {
+  row-gap: 5px;
+  margin: 7px 0 0;
+}
+.saver-box .box-form > button {
+  align-self: flex-start;
+}
+.saver-box fieldset > :is(label, .wide, button) {
+  margin-top: 5px;
+}
+.saver-box .center {
+  text-align: center;
+}
+.saver-box input[type="number"] {
+  width: 48px;
+}
+.saver-box .field-row > .color-button {
+  min-width: 0;
+  width: 60px;
+  height: 23px;
+  padding: 3px;
+}
+.color-button i {
+  display: block;
+  height: 100%;
+  box-sizing: border-box;
+  border: 1px solid #808080;
+}
+.saver-sample {
+  height: 44px;
+  overflow: hidden;
+  font-size: 28px;
+  line-height: 44px;
+  text-align: center;
+  white-space: nowrap;
+}
+/* Themes and Appearance draw real little windows, so they follow the color scheme being tried out. */
+.theme-sample {
+  position: relative;
+  height: 200px;
+  overflow: hidden;
+  border: 1px solid #7f9db9;
+}
+.theme-sample .window {
+  position: absolute;
+  left: 40px;
+  top: 44px;
+  width: 210px;
+  height: 118px;
+}
+.dp-appearance {
+  position: relative;
+  height: 160px;
+  border: 1px solid #7f9db9;
+  overflow: hidden;
+}
+.dp-appearance .window {
+  position: absolute;
+  left: 10px;
+  top: 8px;
+  width: 300px;
+}
+.dp-appearance .window:nth-child(2) {
+  left: 18px;
+  top: 34px;
+  height: 90px;
+}
+.dp-appearance .window:nth-child(3) {
+  left: 44px;
+  top: 88px;
+  width: 190px;
+  height: 62px;
+  text-align: center;
+}
+:is(.theme-sample, .dp-appearance) .window p {
+  height: calc(100% - 31px);
+  margin: 0 3px !important;
+  padding: 4px 6px;
+  box-sizing: border-box;
+  background: #fff;
+}
+.mini-ok {
+  display: inline-block;
+  margin-top: 5px;
+  padding: 3px 24px;
+  background: linear-gradient(#fff, #ecebe5 86%, #d8d0c4);
+  border: 1px solid #003c74;
+  border-radius: 3px;
+}
+.dp-settings {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.color-bar {
+  height: 14px;
+  margin-top: 12px;
+  background: linear-gradient(90deg, red, #ff0, lime, cyan, blue, magenta, red);
+  border: 1px solid #7f9db9;
 }

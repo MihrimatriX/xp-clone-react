@@ -49,12 +49,15 @@ test("Media Player plays a tune from My Music", async ({ page }) => {
   await expect(windowTitled(page, /Morning Hike - Windows Media Player/)).toBeVisible();
   const win = windowTitled(page, /Windows Media Player/);
   await expect(win.getByRole("button", { name: "Pause" })).toBeVisible();
-  await expect(win.locator(".wmp-seek span").first()).not.toHaveText("00:00", { timeout: 5000 });
+  await expect(win.locator(".wmp-time")).not.toHaveText("00:00", { timeout: 5000 });
   await expect(win.getByRole("option")).toHaveCount(3);
   await win.getByRole("button", { name: "Next" }).click();
   await expect(windowTitled(page, /Pixel Rain - Windows Media Player/)).toBeVisible();
   await win.getByRole("button", { name: "Pause" }).click();
-  await expect(win.getByRole("button", { name: "Play" })).toBeVisible();
+  await expect(win.getByRole("button", { name: "Play", exact: true })).toBeVisible();
+
+  await win.getByRole("button", { name: "Media Library" }).click();
+  await expect(win.getByRole("row", { name: /Pixel Rain/ })).toBeVisible();
 });
 
 test("Media Player is one window: a second tune plays in the open player", async ({ page }) => {

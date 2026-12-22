@@ -71,7 +71,11 @@ export default function PictureViewer({ win }: AppProps) {
   );
   const [zoom, setZoom] = useState<number | "fit">("fit");
   const [natural, setNatural] = useState({ w: 0, h: 0 });
-  const [show, setShow] = useState(false);
+  const asked = win.props.page === "slideshow"; // "View as a slide show" in a picture folder
+  const [show, setShow] = useState(asked);
+  const [playing, setPlaying] = useState(true);
+  const [bar, setBar] = useState(false); // the slide show's controls, out while the mouse moves
+  const barTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const root = useRef<HTMLDivElement>(null);
   useTitle(win.id, file ? `${file.name} - Windows Picture and Fax Viewer` : "Windows Picture and Fax Viewer");
 
@@ -119,14 +123,27 @@ export default function PictureViewer({ win }: AppProps) {
   };
   const edit = () => file && useWindows.getState().open("mspaint", { fileId: file.id });
 
-  // The slide show steps on its own and stops with Esc, a click or the end of the folder's pictures.
+  const startShow = () => {
+    setPlaying(true);
+    setShow(true);
+  };
+  // A show started from a folder leaves nothing behind when it ends.
+  const endShow = () => (asked ? useWindows.getState().close(win.id) : setShow(false));
+  const showBar = () => {
+    setBar(true);
+    clearTimeout(barTimer.current);
+    barTimer.current = setTimeout(() => setBar(false), 3000);
+  };
+  useEffect(() => () => clearTimeout(barTimer.current), []);
+  // No deps: every new picture starts its own five seconds.
   useEffect(() => {
     if (!show) return;
-    const t = setInterval(() => go(1), SLIDE_MS);
+    const t = playing ? setInterval(() => go(1), SLIDE_MS) : undefined;
     const key = (e: globalThis.KeyboardEvent) => {
-      if (e.key === "Escape") setShow(false);
-      else if (e.key === "ArrowRight" || e.key === " ") go(1);
-      else if (e.key === "ArrowLeft") go(-1);
+      if (e.key === "Escape") endShow();
+      else if (["ArrowRight", "PageDown", "Enter"].includes(e.key)) go(1);
+      else if (["ArrowLeft", "PageUp"].includes(e.key)) go(-1);
+      else if (e.key === " ") setPlaying(!playing);
     };
     addEventListener("keydown", key);
     return () => {
@@ -145,7 +162,7 @@ export default function PictureViewer({ win }: AppProps) {
       "=": () => zoomBy(1),
       "-": () => zoomBy(-1),
       Delete: remove,
-      F11: () => setShow(true),
+      F11: startShow,
       ...(e.ctrlKey
         ? { b: () => setZoom("fit"), a: () => setZoom(1), k: () => turn(true), l: () => turn(false), e: edit }
         : {}),
@@ -157,7 +174,6 @@ export default function PictureViewer({ win }: AppProps) {
     }
   };
 
-  const pct = zoom === "fit" ? null : `${Math.round(zoom * 100)}%`;
   return (
     <div ref={root} className="picture-viewer" tabIndex={0} onKeyDown={keys}>
       <div className={cls("pv-stage", zoom !== "fit" && "scroll")}>
@@ -189,7 +205,7 @@ export default function PictureViewer({ win }: AppProps) {
         <span className="pv-sep" />
         <Tool icon="pv-fit" title="Best Fit (Ctrl+B)" onClick={() => setZoom("fit")} disabled={!file} />
         <Tool icon="pv-actual" title="Actual Size (Ctrl+A)" onClick={() => setZoom(1)} disabled={!file} />
-        <Tool icon="pv-slideshow" title="Start Slide Show (F11)" onClick={() => setShow(true)} disabled={!file} />
+        <Tool icon="pv-slideshow" title="Start Slide Show (F11)" onClick={startShow} disabled={!file} />
         <span className="pv-sep" />
         <Tool icon="pv-zoomin" title="Zoom In (+)" onClick={() => zoomBy(1)} disabled={!file} />
         <Tool icon="pv-zoomout" title="Zoom Out (-)" onClick={() => zoomBy(-1)} disabled={!file} />
@@ -211,17 +227,48 @@ export default function PictureViewer({ win }: AppProps) {
           disabled={!file}
         />
         <Tool icon="paint" title="Edit (Ctrl+E)" onClick={edit} disabled={!file} />
-        {pct && <span className="pv-zoom">{pct}</span>}
+        <span className="pv-sep" />
+        <Tool
+          icon="help"
+          title="Help (F1)"
+          onClick={() => useWindows.getState().open("helpctr", { page: "media" })}
+          disabled={false}
+        />
       </div>
       {show &&
         file &&
         createPortal(
-          <div className="pv-slideshow" onClick={() => setShow(false)}>
+          <div className={cls("pv-slideshow", bar && "awake")} onMouseMove={showBar} onClick={() => go(1)}>
             <img key={file.id} src={file.content} alt={file.name} />
-            <span className="pv-hint">Esc to exit · ← → to browse</span>
+            {bar && (
+              <div className="pv-bar" onClick={(e) => e.stopPropagation()}>
+                {slideButton("Start Slide Show", "M5 3l9 6-9 6z", () => setPlaying(true), playing)}
+                {slideButton(
+                  "Pause Slide Show",
+                  "M4 3h3.500v12H4zM10.500 3H14v12h-3.500z",
+                  () => setPlaying(false),
+                  !playing,
+                )}
+                {slideButton("Previous Picture", "M3 3h2.500v12H3zM15 3v12L6 9z", () => go(-1))}
+                {slideButton("Next Picture", "M12.500 3H15v12h-2.500zM3 3v12l9-6z", () => go(1))}
+                {slideButton(
+                  "Close the window",
+                  "M3.500 5.500l2-2L9 7l3.500-3.500 2 2L11 9l3.500 3.500-2 2L9 11l-3.500 3.500-2-2L7 9z",
+                  endShow,
+                )}
+              </div>
+            )}
           </div>,
           document.body,
         )}
     </div>
   );
 }
+
+const slideButton = (title: string, path: string, onClick: () => void, on = false) => (
+  <button className={cls("flat", on && "on")} title={title} onClick={onClick}>
+    <svg viewBox="0 0 18 18" aria-hidden>
+      <path d={path} />
+    </svg>
+  </button>
+);

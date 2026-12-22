@@ -1,0 +1,121 @@
+.help-center {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+}
+.help-center > header {
+  flex: none;
+  height: 62px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  color: #fff;
+  background: linear-gradient(90deg, #6d90ea, #3f63cc 55%, #3558c2);
+}
+.help-center > header h1 {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font:
+    20px "Franklin Gothic Medium",
+    Tahoma,
+    sans-serif;
+}
+.help-center form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: bold;
+}
+.help-center form input {
+  width: 170px;
+}
+.help-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.help-main ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.help-main h2 {
+  margin: 0 0 12px;
+  padding-bottom: 5px;
+  font:
+    bold 13px Tahoma,
+    sans-serif;
+  color: #1d3f9e;
+  background: linear-gradient(90deg, #7a96df, transparent) bottom / 100% 1px no-repeat;
+}
+.help-main ul + h2 {
+  margin-top: 26px;
+}
+.help-main.home > section {
+  flex: 1;
+  padding: 20px 26px;
+  overflow: auto;
+}
+.help-main.home > section:last-child {
+  background: #eaf0fd;
+}
+.help-link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 14px;
+  color: #1d3f9e;
+  cursor: pointer;
+}
+.help-link:hover {
+  color: #428eff;
+  text-decoration: underline;
+}
+.help-main nav {
+  width: 220px;
+  flex: none;
+  padding: 16px;
+  box-sizing: border-box;
+  overflow: auto;
+  background: #d6dff7;
+  border-right: 1px solid #7a96df;
+}
+.help-main article {
+  flex: 1;
+  padding: 18px 26px;
+  overflow: auto;
+  line-height: 17px;
+}
+.help-main article h1 {
+  margin: 0 0 14px;
+  font:
+    bold 16px Tahoma,
+    sans-serif;
+  color: #1d3f9e;
+}
+.help-main .help-steps {
+  margin-bottom: 20px;
+  padding-left: 16px;
+  list-style: disc;
+  gap: 11px;
+}
+.help-main .help-steps li {
+  user-select: text;
+}
+@container (max-width: 520px) {
+  .help-main nav {
+    display: none;
+  }
+}
+.help-center {
+  container-type: inline-size;
+}

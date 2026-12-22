@@ -1,7 +1,16 @@
+import { useSyncExternalStore } from "react";
+
 /** Icons are CSS classes (.ico-*) mapped to SVG files in styles/global.css. */
 export function Icon({ name, size = 16 }: { name: string; size?: number }) {
   return <i className={`ico ico-${name}`} style={{ width: size, height: size }} />;
 }
+
+const onResize = (run: () => void) => {
+  addEventListener("resize", run);
+  return () => removeEventListener("resize", run);
+};
+/** Renders the component again whenever the browser window changes size. */
+export const useScreenSize = () => useSyncExternalStore(onResize, () => `${innerWidth}x${innerHeight}`);
 
 export const cls = (...names: (string | false | null | undefined)[]) => names.filter(Boolean).join(" ");
 

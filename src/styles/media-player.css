@@ -1,69 +1,130 @@
+/* Windows Media Player 9: a features bar on the left, everything else framed in blue steel. */
 .wmp {
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  background: linear-gradient(#24365e, #0d1830);
-  color: #dfe8ff;
+  background: linear-gradient(#8ea9dc, #5a7cc0 40%, #4568ad);
+  color: #fff;
   outline: none;
+  container-type: inline-size;
 }
 .wmp .menubar {
   background: #ece9d8;
   color: #000;
 }
-.wmp-head {
-  flex: none;
+.wmp-body {
+  flex: 1;
+  min-height: 0;
   display: flex;
-  gap: 10px;
-  align-items: baseline;
-  padding: 5px 10px;
-  background: linear-gradient(#3b5a98, #253f73);
-  border-bottom: 1px solid #0a1630;
-  white-space: nowrap;
+  padding: 6px 6px 0 0;
 }
-.wmp-head b {
+.wmp-body nav {
+  flex: none;
+  width: 92px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 4px 0;
+}
+.wmp-body nav button {
+  padding: 8px 6px 8px 10px;
   color: #fff;
+  text-shadow: 1px 1px 1px rgb(0 0 0 / 0.5);
+  --bg: linear-gradient(90deg, #3b5ea8, #2c4a8e);
+  border-radius: 0 3px 3px 0;
 }
-.wmp-head span {
+.wmp-body nav button:hover {
+  --bg: linear-gradient(90deg, #5d83d0, #3f63b0);
+}
+.wmp-body nav button.on {
+  font-weight: bold;
+  --bg: linear-gradient(90deg, #14264f, #000);
+  margin-right: -1px;
+}
+.wmp-pane {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: #000;
+  border: 1px solid;
+  border-color: #1d3263 #a9bfe8 #a9bfe8 #1d3263;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.wmp-pane[hidden] {
+  display: none;
+}
+.wmp-pane header {
+  flex: none;
+  padding: 5px 10px;
+  font-weight: bold;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-.wmp-viz-name {
-  margin-left: auto;
-  color: #9fb4e0;
+  white-space: nowrap;
+  background: linear-gradient(#2b4480, #14264f);
 }
 .wmp-main {
   flex: 1;
   min-height: 0;
   display: flex;
-  gap: 6px;
-  padding: 6px;
+}
+.wmp-stage {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
 .wmp-canvas {
   flex: 1;
-  min-width: 0;
-  height: 100%;
-  border: 1px solid #0a1630;
-  border-radius: 3px;
+  min-height: 0;
+  width: 100%;
   background: #000;
 }
-.wmp-list {
+.wmp-viz {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 20px;
+  padding: 0 6px;
+  white-space: nowrap;
+  background: #14264f;
+  color: #c9d8f8;
+}
+.wmp-viz button {
+  width: 17px;
+  height: 14px;
+  text-align: center;
+  font-size: 8px;
+  line-height: 14px;
+  color: #c9d8f8;
+  --bg: linear-gradient(#4a6bb4, #2a4689);
+  border-radius: 2px;
+}
+.wmp-viz span {
+  margin-left: 5px;
+}
+.wmp-side {
   flex: none;
   width: 190px;
+  display: flex;
+  flex-direction: column;
+  background: #0b1730;
+  border-left: 3px solid #14264f;
+}
+.wmp-list {
+  flex: 1;
   margin: 0;
   padding: 2px 0;
   overflow: auto;
   list-style: none;
-  border: 1px solid #0a1630;
-  border-radius: 3px;
-  background: #0c1426;
 }
 .wmp-list li {
   display: flex;
-  align-items: center;
   gap: 6px;
-  padding: 3px 8px;
-  cursor: default;
+  padding: 2px 8px;
   white-space: nowrap;
 }
 .wmp-list li span {
@@ -71,107 +132,131 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.wmp-list li:hover {
-  background: #1b2b4f;
+.wmp :is(.wmp-list li, td):hover {
+  text-decoration: underline;
 }
 .wmp-list li.current {
-  background: #2f5ec4;
+  color: #7dff5a;
+}
+.wmp-side footer {
+  flex: none;
+  padding: 3px 8px;
+  height: 14px;
+  background: #14264f;
+  color: #c9d8f8;
+}
+.wmp-library {
+  flex: 1;
+  overflow: auto;
+  background: #fff;
+  color: #000;
+}
+.wmp-library table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.wmp-library th {
+  position: sticky;
+  top: 0;
+  padding: 3px 8px;
+  text-align: left;
+  font-weight: normal;
+  background: linear-gradient(#fff, #ebeadb 85%, #d6d2c2);
+  border-right: 1px solid #c7c5b2;
+}
+.wmp-library td {
+  padding: 2px 8px;
+  white-space: nowrap;
+}
+.wmp-library tr.current td {
+  background: #316ac5;
   color: #fff;
-}
-.wmp-list li.empty {
-  white-space: normal;
-  color: #8193bd;
-}
-/* A tiny animated equalizer marks the playing song. */
-.wmp-eq {
-  width: 10px;
-  height: 10px;
-  background:
-    linear-gradient(#9fe1ff, #9fe1ff) 0 100% / 2px 60% no-repeat,
-    linear-gradient(#9fe1ff, #9fe1ff) 4px 100% / 2px 100% no-repeat,
-    linear-gradient(#9fe1ff, #9fe1ff) 8px 100% / 2px 40% no-repeat;
-  animation: wmp-eq 0.7s steps(3) infinite alternate;
-}
-@keyframes wmp-eq {
-  to {
-    background-size:
-      2px 30%,
-      2px 50%,
-      2px 100%;
-  }
 }
 .wmp-seek {
   flex: none;
   display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 10px;
-  font-variant-numeric: tabular-nums;
+  padding: 5px 12px 0;
 }
 .wmp-seek input {
   flex: 1;
+  min-width: 0;
 }
 .wmp-controls {
   flex: none;
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 6px 10px 8px;
+  padding: 3px 12px 8px;
 }
 .wmp .wmp-btn {
-  width: 28px;
-  height: 28px;
+  flex: none;
+  width: 24px;
+  height: 24px;
   display: grid;
   place-items: center;
   border-radius: 50%;
-  color: #1d2b4d;
-  --bg: radial-gradient(circle at 35% 30%, #ffffff, #c8d4ee 55%, #8c9fc9);
-  --shadow: inset 0 0 0 1px #4d6494, 0 1px 2px rgb(0 0 0 / 0.5);
+  color: #1b356e;
+  --bg: radial-gradient(circle at 40% 22%, #fff, #c7d6f3 45%, #83a0da);
+  --shadow: inset 0 0 0 1px #35549a, 0 1px 1px rgb(255 255 255 / 0.4);
 }
 .wmp .wmp-btn svg {
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
   fill: currentColor;
 }
 .wmp .wmp-btn.big {
-  width: 40px;
-  height: 40px;
-  --bg: radial-gradient(circle at 35% 30%, #c8f7c0, #4fbf3f 55%, #22781a);
-  --shadow: inset 0 0 0 1px #1a5a14, 0 1px 3px rgb(0 0 0 / 0.6);
+  width: 42px;
+  height: 42px;
   color: #fff;
+  --bg: radial-gradient(circle at 45% 12%, #cfe2ff, #4f86ea 42%, #1a48b4 78%, #4d8bf0);
+  --shadow: inset 0 0 0 1px #0f2c74, 0 0 0 2px #b9cbee, 0 0 0 3px #35549a;
+  margin: 2px 8px 2px 3px;
 }
 .wmp .wmp-btn.big svg {
-  width: 22px;
-  height: 22px;
+  width: 26px;
+  height: 26px;
 }
 .wmp .wmp-btn:hover {
-  filter: brightness(1.08);
+  filter: brightness(1.1);
 }
 .wmp .wmp-btn:active {
-  filter: brightness(0.9);
+  filter: brightness(0.88);
 }
 .wmp .wmp-btn.on {
-  --bg: radial-gradient(circle at 35% 30%, #fff3c4, #f5c242 55%, #b07d10);
+  color: #fff;
+  --bg: radial-gradient(circle at 40% 22%, #a9c4fa, #3d6fd6 60%, #1f479c);
 }
 .wmp-gap {
-  width: 10px;
-}
-.wmp-volume {
-  width: 90px;
-}
-/* Narrow windows (phones) drop the playlist beside the visualization. */
-@container (max-width: 460px) {
-  .wmp-list {
-    display: none;
-  }
-}
-.wmp {
-  container-type: inline-size;
-}
-.wmp .wmp-btn,
-.wmp .wmp-volume {
-  flex: none;
+  width: 6px;
 }
 .wmp input.wmp-volume {
-  width: 90px;
+  flex: none;
+  width: 80px;
+}
+.wmp-status {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  height: 20px;
+  margin-left: 8px;
+  padding: 0 8px;
+  line-height: 20px;
+  white-space: nowrap;
+  overflow: hidden;
+  background: #0b1730;
+  border-radius: 3px;
+  box-shadow: inset 1px 1px 2px #000;
+  color: #c9d8f8;
+}
+.wmp-time {
+  font-variant-numeric: tabular-nums;
+}
+/* Narrow windows (phones) keep the visualization and drop what sits beside it. */
+@container (max-width: 460px) {
+  .wmp-side,
+  .wmp-body nav {
+    display: none;
+  }
 }

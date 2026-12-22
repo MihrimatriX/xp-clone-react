@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { create } from "zustand";
 import { play, type Sound } from "../../lib/sound";
-import { Icon, returnFocus } from "../../lib/ui";
+import { Icon, cls, returnFocus } from "../../lib/ui";
 
 type Kind = "info" | "warning" | "error" | "question";
 interface Box {
@@ -11,6 +11,8 @@ interface Box {
   kind?: Kind;
   buttons: string[];
   fields?: [label: string, value: string][];
+  body?: ReactNode; // replaces the icon and text
+  className?: string;
   resolve: (button: string, values: string[]) => void;
 }
 
@@ -32,6 +34,43 @@ export function msgBox(
   );
 }
 
+/** A message box around custom content; resolves with the label of the button pressed. */
+export const customBox = (o: { title: string; body: ReactNode; className?: string; buttons?: string[] }) =>
+  new Promise<string>((resolve) => push({ text: "", buttons: ["OK"], ...o, resolve }));
+
+/** A dialog around a small form drawn by `render`; resolves with the edited values, or null on Cancel. */
+export async function askBox<T extends object>(
+  title: string,
+  initial: T,
+  render: (value: T, set: (p: Partial<T>) => void) => ReactNode,
+  o: { className?: string } = {},
+) {
+  let value = initial;
+  const body = <Form initial={initial} render={render} changed={(v) => (value = v)} />;
+  const answer = await customBox({ title, body, buttons: ["OK", "Cancel"], ...o });
+  return answer === "OK" ? value : null;
+}
+function Form<T extends object>({
+  initial,
+  render,
+  changed,
+}: {
+  initial: T;
+  render: (value: T, set: (p: Partial<T>) => void) => ReactNode;
+  changed: (value: T) => void;
+}) {
+  const [value, setValue] = useState(initial);
+  return (
+    <div className="box-form">
+      {render(value, (p) => {
+        const next = { ...value, ...p };
+        setValue(next);
+        changed(next);
+      })}
+    </div>
+  );
+}
+
 /** Small input dialog; resolves with the typed values, or null on Cancel. */
 export function formBox(text: string, title: string, fields: [string, string][]): Promise<string[] | null> {
   return new Promise((resolve) =>
@@ -40,8 +79,8 @@ export function formBox(text: string, title: string, fields: [string, string][])
 }
 
 export function MessageBoxHost() {
-  const box = useBoxes((s) => s.boxes.at(-1));
-  return box ? <BoxView key={box.id} box={box} /> : null;
+  // All of them: a dialog that opens another (Font, Color...) stays where it is, behind it.
+  return useBoxes((s) => s.boxes).map((box) => <BoxView key={box.id} box={box} />);
 }
 
 function BoxView({ box }: { box: Box }) {
@@ -60,7 +99,7 @@ function BoxView({ box }: { box: Box }) {
       }}
     >
       <form
-        className="window msgbox"
+        className={cls("window msgbox", box.className)}
         role="alertdialog"
         aria-label={box.title}
         onSubmit={(e) => {
@@ -74,24 +113,26 @@ function BoxView({ box }: { box: Box }) {
             <button type="button" aria-label="Close" disabled={!cancel} onClick={() => cancel && done(cancel)} />
           </div>
         </div>
-        <div className="msgbox-body">
-          {box.kind && <Icon name={box.kind} size={32} />}
-          <div>
-            <p>{box.text}</p>
-            {box.fields?.map(([label], i) => (
-              <label key={label} className="field-row">
-                {label}
-                <input
-                  type="text"
-                  autoFocus={i === 0}
-                  value={values[i]}
-                  onFocus={(e) => e.target.select()}
-                  onChange={(e) => setValues(values.map((v, j) => (j === i ? e.target.value : v)))}
-                />
-              </label>
-            ))}
+        {box.body ?? (
+          <div className="msgbox-body">
+            {box.kind && <Icon name={box.kind} size={32} />}
+            <div>
+              <p>{box.text}</p>
+              {box.fields?.map(([label], i) => (
+                <label key={label} className="field-row">
+                  {label}
+                  <input
+                    type="text"
+                    autoFocus={i === 0}
+                    value={values[i]}
+                    onFocus={(e) => e.target.select()}
+                    onChange={(e) => setValues(values.map((v, j) => (j === i ? e.target.value : v)))}
+                  />
+                </label>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
         <div className="dialog-buttons">
           {box.buttons.map((b, i) => (
             <button

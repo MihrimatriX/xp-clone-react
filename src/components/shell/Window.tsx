@@ -1,9 +1,10 @@
 import { memo, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { Rnd } from "react-rnd";
 import { apps } from "../../lib/registry";
-import { setCloseGuard, useWindows, type Win } from "../../store/windows";
+import { fitScale, setCloseGuard, useWindows, type Win } from "../../store/windows";
 import { openMenuUnder, type MenuItem } from "./ContextMenu";
-import { Icon, cls } from "../../lib/ui";
+import { Icon, cls, useScreenSize } from "../../lib/ui";
+import { hideWhileZooming, zoomCaption } from "./zoom";
 
 /** System menu (title bar icon) and taskbar button menu. */
 export function winMenu(w: Win): MenuItem[] {
@@ -48,13 +49,17 @@ export function useFitWindow(win: Win, ref: RefObject<HTMLElement | null>, key: 
     const w = el.scrollWidth + frame.offsetWidth - area.clientWidth,
       h = el.scrollHeight + frame.offsetHeight - area.clientHeight;
     const now = useWindows.getState().wins.find((x) => x.id === win.id);
-    if (now && (now.w !== w || now.h !== h)) useWindows.getState().resize(win.id, w, h, now.x, now.y);
+    if (!now || (now.w === w && now.h === h)) return;
+    useWindows.getState().resize(win.id, w, h, now.x, now.y);
+    // Grown over the edge of the screen (Calculator turned scientific, a bigger minefield): move it back in.
+    if (now.x + w > innerWidth || now.y + h > innerHeight) useWindows.getState().refit(win.id);
   }, [win.id, ref, key]);
 }
 
 // memo: patching one window keeps the other Win objects identical, so they skip rendering.
 export const Window = memo(function Window({ win, active }: { win: Win; active: boolean }) {
   const [resizing, setResizing] = useState(false);
+  useScreenSize(); // draws again when `scale` may have changed
   const frame = useRef<HTMLDivElement>(null);
   // Keys go to the active window, as in XP, even after a click on its title bar or border.
   const claimFocus = () => {
@@ -68,6 +73,23 @@ export const Window = memo(function Window({ win, active }: { win: Win; active: 
   useEffect(() => {
     if (active) claimFocus();
   }, [active]);
+  // Minimize, restore and maximize fly the title bar between the window and its taskbar button.
+  const before = useRef({ state: win.state, box: { left: win.x, top: win.y, width: win.w, height: win.h } });
+  useLayoutEffect(() => {
+    const button = document.getElementById(`task-${win.id}`)?.getBoundingClientRect();
+    const box =
+      win.state === "min"
+        ? button
+        : win.state === "max"
+          ? { left: 0, top: 0, width: innerWidth, height: innerHeight }
+          : { left: win.x, top: win.y, width: win.w, height: win.h };
+    if (!box) return;
+    if (before.current.state !== win.state) {
+      zoomCaption(before.current.box, box, win.title);
+      if (win.state !== "min" && frame.current) hideWhileZooming(frame.current);
+    }
+    before.current = { state: win.state, box };
+  }, [win.id, win.state, win.title, win.x, win.y, win.w, win.h]);
   const app = apps[win.appId];
   if (!app) return null;
   const s = useWindows.getState();
@@ -75,15 +97,13 @@ export const Window = memo(function Window({ win, active }: { win: Win; active: 
     min = win.state === "min";
   const resizable = app.resizable !== false;
   const Body = app.component;
-  // Minimizing scales the window into its taskbar button, so the button is the transform origin.
-  const btn = min ? document.getElementById(`task-${win.id}`)?.getBoundingClientRect() : undefined;
-  const origin = btn && `${btn.left + btn.width / 2 - (max ? 0 : win.x)}px ${btn.top - (max ? 0 : win.y)}px`;
+  const scale = fitScale(win.appId, win.w, win.h);
   return (
     <Rnd
       className={cls("win-frame", min && "min", resizing && "resizing")}
       style={{ zIndex: win.z }}
       position={max ? { x: 0, y: 0 } : { x: win.x, y: win.y }}
-      size={max ? { width: "100%", height: "100%" } : { width: win.w, height: win.h }}
+      size={max ? { width: "100%", height: "100%" } : { width: win.w * scale, height: win.h * scale }}
       minWidth={resizable ? 220 : undefined}
       minHeight={resizable ? 110 : undefined}
       dragHandleClassName="title-bar"
@@ -101,27 +121,36 @@ export const Window = memo(function Window({ win, active }: { win: Win; active: 
       <div
         ref={frame}
         className={cls("window", !active && "inactive", max && "max")}
-        style={{ transformOrigin: origin }}
+        style={scale < 1 ? { zoom: scale } : undefined}
         onMouseUp={claimFocus}
       >
         <div className="title-bar" onDoubleClick={() => resizable && s.toggleMax(win.id)}>
           <div className="title-bar-text">
-            <span
-              className="title-bar-icon"
-              onClick={(e) => openMenuUnder(e, winMenu(win), 4)}
-              onDoubleClick={() => s.requestClose(win.id)}
-            >
-              <Icon name={win.icon ?? app.icon} />
-            </span>
-            {win.title}
+            {/* Dialogs and property sheets carry no icon on XP. */}
+            {!app.dialog && (
+              <span
+                className="title-bar-icon"
+                onClick={(e) => openMenuUnder(e, winMenu(win), 4)}
+                onDoubleClick={() => s.requestClose(win.id)}
+              >
+                <Icon name={win.icon ?? app.icon} />
+              </span>
+            )}
+            <span className="title-bar-title">{win.title}</span>
           </div>
           <div className="title-bar-controls">
-            <button aria-label="Minimize" onClick={() => s.minimize(win.id)} />
-            <button
-              aria-label={max ? "Restore" : "Maximize"}
-              disabled={!resizable}
-              onClick={() => s.toggleMax(win.id)}
-            />
+            {app.dialog ? (
+              <button aria-label="Help" onClick={() => s.open("helpctr")} />
+            ) : (
+              <>
+                <button aria-label="Minimize" onClick={() => s.minimize(win.id)} />
+                <button
+                  aria-label={max ? "Restore" : "Maximize"}
+                  disabled={!resizable}
+                  onClick={() => s.toggleMax(win.id)}
+                />
+              </>
+            )}
             <button aria-label="Close" onClick={() => s.requestClose(win.id)} />
           </div>
         </div>
